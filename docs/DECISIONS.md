@@ -54,6 +54,12 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   `langchain` itself).
 - **T6.1** `CohereEmbeddings` uses `batchSize: 96` (Cohere's per-request maximum) so an ingest of up to
   96 child chunks is one API call.
+- **T6.2** The two hash rules in the task ("skip any parent whose hash is stored" and "hash each source's
+  content") are covered by one check: every parent's text is hashed and compared with the project's stored
+  hashes. Re-ingesting an unchanged source produces the same parents, so all of them are skipped; a
+  changed source only embeds the parents that changed. `ParentChunk.hash` has one meaning (hash of `text`).
+- **T6.2** Chunk overlap: 200 characters for parents, 50 for children, so a sentence cut at a boundary
+  still appears whole in one chunk.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

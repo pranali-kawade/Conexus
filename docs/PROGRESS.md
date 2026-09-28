@@ -452,3 +452,24 @@ One entry per task: files changed, how to test it, and what was built and why.
   the index was created with that size, so a different model wouldn't fit). LangChain's Cohere class
   sends `input_type: search_document` when embedding documents and `search_query` when embedding a
   question, which Cohere v3 needs for good results. We never create indexes from code.
+
+## T6.2 Parent-document retriever
+- Files: `src/lib/rag/ingest.ts`, `src/models/ParentChunk.ts`
+- Test: upload a PDF (T6.9) — `{ chunks: N }` comes back, Pinecone gets N vectors, and MongoDB's
+  `parentchunks` collection gets the parents. Upload the same PDF again — `{ chunks: 0 }` and no new
+  vectors (no re-embedding).
+- What & why: Small chunks give precise vector matches, but too little context for the model; big chunks
+  give context but fuzzy matches. So each document is split twice with `RecursiveCharacterTextSplitter`:
+  parents (~2000 chars, stored in MongoDB) and children (~400 chars, embedded in Pinecone). A search
+  matches a child and then returns its whole parent. Every parent's text is hashed with SHA-256; one
+  `$in` query finds hashes already stored for the project and those parents are skipped, so re-uploading
+  a file costs no embedding calls. All new children go to `addDocuments` together (Cohere batches of 96).
+
+## T6.3 UUID linking
+- Files: `src/lib/rag/ingest.ts` (built together with T6.2, which can't store parents without an id)
+- Test: in the Pinecone console, each vector's metadata has `parentId` and `source`; a `parentchunks`
+  document with `_id` equal to that `parentId` exists in MongoDB.
+- What & why: Each parent gets `_id = crypto.randomUUID()` and each of its children stores that id as
+  `metadata.parentId` (plus `source`). That id is the link between the two databases: vector search
+  returns children, and their `parentId`s tell us which MongoDB parents to load. UUIDs are generated in
+  our code, so the link exists before either database write happens.
