@@ -12,9 +12,8 @@ import { createAgent } from "langchain";
 import { z } from "zod";
 import { searchMemoryTool } from "@/agent/tools/rag";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
+import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
 import { ANSWER_TAG, getLargeModel, getSmallModel } from "@/lib/llm/factory";
-
-export type Todo = { id: string; content: string; status: "pending" | "in_progress" | "completed" };
 
 // Graph state shared by both agents:
 //   messages  – the conversation for this run (MessagesAnnotation merges new messages by id)
@@ -32,7 +31,7 @@ const TRANSFER_TOOL = "transfer_to_agent_builder";
 
 // A typed constant rather than an inline array: createAgent infers inline arrays as exact tuples, and this
 // mix of tool types then matches none of its overloads.
-const BUILDER_TOOLS: StructuredToolInterface[] = [...FS_TOOLS, spawnSubagentTool];
+const BUILDER_TOOLS: StructuredToolInterface[] = [...FS_TOOLS, spawnSubagentTool, writeTodosTool, readTodosTool];
 
 const MEMORY_AGENT_PROMPT = `You are the Conexus memory agent: a lightweight assistant for everyday questions.
 Answer from the memory below. If the answer may be in older conversations or uploaded documents, call
@@ -42,7 +41,12 @@ call ${TRANSFER_TOOL} with a short summary of what they want. For everything els
 
 const AGENT_BUILDER_PROMPT = `You are the Conexus agent builder: a careful engineer who designs multi-agent
 workflows. Work step by step and use your file tools to keep notes in the project workspace.
-For a big, separate piece of research or writing, you may delegate it with spawn_subagent.`;
+For a big, separate piece of research or writing, you may delegate it with spawn_subagent.
+
+Planning:
+1. Before doing anything else, call write_todos with the steps you plan to take (all "pending").
+2. When you start a step, call write_todos with that step "in_progress"; when it's done, mark it "completed".
+3. Always send the full list. Use read_todos if you lose track.`;
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.
@@ -85,7 +89,8 @@ async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
   });
   const userMessages = state.messages.filter((m) => HumanMessage.isInstance(m));
   const result = await agent.invoke({ messages: userMessages }, config);
-  return { messages: result.messages };
+  // The builder kept its plan in todos.json; copy the final list into the graph state.
+  return { messages: result.messages, todos: await readTodos(state.projectId) };
 }
 
 // After memoryAgent: go to agentBuilder if the last thing it did was the hand-off tool, else finish.

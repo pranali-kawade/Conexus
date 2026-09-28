@@ -778,3 +778,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   refuses, so recursion is bounded. Sub-agents use the small model and aren't tagged as answers, so the
   user only sees the builder's reply. The builder's tool list is a typed constant because createAgent's
   overloads can't type an inline array mixing these tool types.
+
+## T9.4 To-do file
+- Files: `src/agent/tools/todos.ts`, `src/agent/graph.ts`
+- Test: ask the builder to "build me a weather agent" — `workspace/<projectId>/todos.json` appears with
+  `pending` steps right away, and the statuses move to `in_progress` / `completed` as it works.
+- What & why: A written plan keeps a long agent run on track and lets the user see progress (Week 10 shows
+  it live). `write_todos(todos)` validates the list with Zod (`{ id, content, status }`, status
+  pending/in_progress/completed) and replaces `todos.json`; `read_todos()` returns it. The builder's
+  instructions say to write the plan first and update it as it goes, always sending the full list (simpler
+  than patching single items). When the builder finishes, its final list is copied into the graph state's
+  `todos`.
