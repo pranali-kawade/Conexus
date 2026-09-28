@@ -2,6 +2,9 @@ import { promises as fs } from "fs";
 import path from "path";
 
 export type ChatRole = "user" | "assistant";
+export type ChatMessage = { role: ChatRole; content: string };
+
+const HEADER = /^## \[\d{2}:\d{2}\] (user|assistant)$/;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -29,4 +32,37 @@ export async function appendMessage(projectId: string, role: ChatRole, content: 
   } catch (error) {
     throw new Error(`Could not write chat history for project ${projectId}: ${(error as Error).message}`);
   }
+}
+
+// Turns one daily .md file back into messages: each "## [HH:MM] role" line starts a new message.
+export function parseDailyLog(text: string): ChatMessage[] {
+  const messages: ChatMessage[] = [];
+  for (const line of text.split("\n")) {
+    const header = HEADER.exec(line);
+    if (header) {
+      messages.push({ role: header[1] as ChatRole, content: "" });
+    } else if (messages.length > 0) {
+      const last = messages[messages.length - 1];
+      last.content = last.content ? `${last.content}\n${line}` : line;
+    }
+  }
+  return messages.map((m) => ({ ...m, content: m.content.trim() }));
+}
+
+// All daily logs of a project, oldest day first. File names are YYYY-MM-DD.md, so sorting by name sorts by date.
+export async function readHistory(projectId: string): Promise<ChatMessage[]> {
+  const dir = getDailyDir(projectId);
+  let files: string[];
+  try {
+    files = (await fs.readdir(dir)).filter((f) => f.endsWith(".md")).sort();
+  } catch {
+    return []; // No folder yet: this project has no chat history.
+  }
+
+  const messages: ChatMessage[] = [];
+  for (const file of files) {
+    const text = await fs.readFile(path.join(dir, file), "utf8");
+    messages.push(...parseDailyLog(text));
+  }
+  return messages;
 }

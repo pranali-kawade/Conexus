@@ -310,3 +310,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   half an event or three events. So bytes are decoded with a `TextDecoder` into a text buffer, the buffer is
   split on `\n\n` (the end of an SSE event), each `data: ` line is parsed as JSON and passed to `onEvent`,
   and the last, possibly incomplete piece stays in the buffer for the next read.
+
+## T4.7 chatSlice + history endpoint
+- Files: `src/lib/chatHistory.ts` (`parseDailyLog`, `readHistory`), `src/app/api/chat-history/route.ts`,
+  `src/store/slices/chatSlice.ts`, `src/store/index.ts`, `src/components/chat/ChatPanel.tsx`,
+  `src/components/workspace/Workspace.tsx`
+- Test: chat a little, reload the workflow page — the whole conversation comes back, oldest first.
+  Another project shows its own (or an empty) history.
+- What & why: `GET /api/chat-history?projectId=` reads every `memory/daily/*.md` file of the project
+  (sorted by filename, which is the date) and turns each `## [HH:MM] role` header into a new
+  `{ role, content }` message. `chatSlice` holds `{ messages, isStreaming }` with `addMessage`,
+  `appendContent` (adds streamed text to the last message) and `clearMessages`, plus a `fetchHistory`
+  thunk. The new `ChatPanel` loads history on mount; on Send it adds the user message and an empty
+  assistant message, then appends each streamed token to it.

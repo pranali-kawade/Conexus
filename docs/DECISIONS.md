@@ -39,6 +39,9 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   ("fireworks" or "cerebras", default fireworks) says which provider hosts them. `FIREWORKS_MODEL` and
   `CEREBRAS_MODEL` are the per-provider defaults the task asks for, used when an AgentTree node names a
   provider but no model. Temperature is 0.2 for every model.
+- **T4.7** `chatSlice` has one extra reducer, `setStreaming(boolean)`, because nothing else could change
+  `isStreaming`. The chat UI lives in a new `src/components/chat/ChatPanel.tsx` so `Workspace.tsx` stays
+  about layout.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

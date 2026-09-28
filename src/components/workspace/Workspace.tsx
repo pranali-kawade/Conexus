@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Send } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import ChatPanel from "@/components/chat/ChatPanel";
 import ProjectNameInput from "@/components/workspace/ProjectNameInput";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import type { ProjectDTO } from "@/services/ProjectService";
@@ -69,16 +67,8 @@ export default function Workspace({ projectId }: { projectId: string }) {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <section className="flex shrink-0 flex-col" style={{ width }}>
-          <div className="flex-1 p-4">
-            <p className="text-sm text-muted-foreground">Chat</p>
-          </div>
-          <form className="flex gap-2 border-t p-3" onSubmit={(e) => e.preventDefault()}>
-            <Input placeholder="Describe what you need..." />
-            <Button type="submit" size="icon" aria-label="Send">
-              <Send />
-            </Button>
-          </form>
+        <section className="shrink-0" style={{ width }}>
+          <ChatPanel projectId={projectId} />
         </section>
         <div
           className={`w-1 shrink-0 cursor-col-resize ${isDragging ? "bg-primary" : "bg-border hover:bg-primary/50"}`}
