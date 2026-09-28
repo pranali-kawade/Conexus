@@ -301,3 +301,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   of a tag, it waits for the next chunk before sending it. While inside an open `<think>`, nothing is sent.
   `flush()` releases held-back text at the end. The optional "thinking" events were not built (the UI has
   no "Thought process" panel).
+
+## T4.6 Frontend stream reader
+- Files: `src/hooks/useChatStream.ts`
+- Test: used by the chat panel (T4.7/T4.9); a sent message's answer appears as it streams.
+- What & why: `EventSource` only supports GET, and we need to POST the message, so the hook uses `fetch`
+  and reads `res.body.getReader()` directly. Network chunks don't line up with events: one read can hold
+  half an event or three events. So bytes are decoded with a `TextDecoder` into a text buffer, the buffer is
+  split on `\n\n` (the end of an SSE event), each `data: ` line is parsed as JSON and passed to `onEvent`,
+  and the last, possibly incomplete piece stays in the buffer for the next read.
