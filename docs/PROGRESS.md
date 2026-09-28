@@ -590,3 +590,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   *changes*; `onNodesChange` applies them to our `nodes` array, so our state always has the current
   positions. Owning the state is what makes the next steps possible: editing node data from the right
   panel, marking the tree "unsaved", and saving positions to MongoDB in Week 8.
+
+## T7.6 Node styling
+- Files: the five files in `src/components/canvas/nodes/`
+- Test: each node type has its own color and icon — input (slate, chat bubble), manager (violet, bot),
+  worker (sky, people), model (amber, brain), tool (emerald, wrench); a clicked node gets a ring.
+- What & why: Plain Tailwind classes on top of the shadcn tokens (`bg-card`, `text-muted-foreground`), a
+  small colored badge with the type label, and a lucide icon, so the node types can be told apart at a
+  glance, even in the minimap. React Flow passes `selected` to every custom node; we use it to draw a
+  `ring-2` highlight. No theme system, as the task says.
