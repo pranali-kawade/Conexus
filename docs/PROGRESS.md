@@ -63,3 +63,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   new was installed. Icons are plain React components (`<Plus />`), sized automatically by the shadcn
   Button styles. The chat panel got a minimal input + Send button so the Send icon has a place; the form
   does nothing yet (the chat stream comes in Week 4).
+
+## T1.8 Resizable chat sidebar
+- Files: `src/components/workspace/Workspace.tsx`
+- Test: on `/workflows/abc`, drag the thin bar between the panels; the chat panel resizes and stops at
+  280px and 700px.
+- What & why: `width` (default 400) and `isDragging` live in `useState`. Pressing the 4px handle sets
+  `isDragging`; a `useEffect` then adds `mousemove`/`mouseup` listeners on `window` (not the handle, so
+  dragging keeps working when the mouse leaves the thin bar). `mousemove` clamps `e.clientX` to 280–700,
+  `mouseup` stops dragging, and the effect's cleanup removes both listeners so none leak.
