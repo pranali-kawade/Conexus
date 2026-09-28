@@ -2,7 +2,7 @@ import { promises as fs } from "fs";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { getProjectId, resolveSafe } from "@/agent/workspace";
-import { agentTreeSchema } from "@/lib/agentTree/schema";
+import { parseAgentTreeText } from "@/lib/agentTree/parse";
 import { emitToProject } from "@/lib/socket";
 import { ProjectService } from "@/services/ProjectService";
 
@@ -16,23 +16,17 @@ export const saveAgentTreeTool = tool(
       if (typeof userId !== "string") return "Error: userId is missing from the run config.";
 
       const text = await fs.readFile(resolveSafe(projectId, filename), "utf8");
-      let json: unknown;
-      try {
-        json = JSON.parse(text);
-      } catch (error) {
-        return `Error: ${filename} is not valid JSON: ${(error as Error).message}. Fix the file and try again.`;
+      const result = parseAgentTreeText(text);
+      if ("error" in result) {
+        // Returned (not thrown) so the builder sees exactly what to fix and can try again.
+        return `Error: ${result.error}\nFix ${filename} and call save_agent_tree again.`;
       }
 
-      const parsed = agentTreeSchema.safeParse(json);
-      if (!parsed.success) {
-        return `Error: the tree does not match the AgentTree schema:\n${z.prettifyError(parsed.error)}\nFix ${filename} and call save_agent_tree again.`;
-      }
-
-      const saved = await ProjectService.getInstance().updateTree(projectId, userId, parsed.data);
+      const saved = await ProjectService.getInstance().updateTree(projectId, userId, result.tree);
       if (!saved) return "Error: project not found.";
 
       emitToProject(projectId, "tree-updated", {}); // the open canvas reloads the tree
-      return `Saved the workflow "${parsed.data.root.name}" to the project. The canvas has been updated.`;
+      return `Saved the workflow "${result.tree.root.name}" to the project. The canvas has been updated.`;
     } catch (error) {
       return `Error: could not save the tree: ${(error as Error).message}`;
     }

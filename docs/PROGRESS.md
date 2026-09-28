@@ -927,3 +927,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   route now passes `userId` in the run config), and emits `tree-updated`. The canvas listens for that
   event, reloads the project, rebuilds nodes/edges with `applyDBNodes`, clears the unsaved flag and fits the
   view. Any problem is returned as text so the builder can fix the file and retry (T10.8).
+
+## T10.8 Parse agent-written JSON
+- Files: `src/lib/agentTree/parse.ts`, `src/agent/tools/saveAgentTree.ts`
+- Test: T12.4 — give the builder a broken tree (e.g. `"tools": "web_search"` instead of an array, or JSON
+  wrapped in ```` ```json ```` fences). The fences are ignored; the schema error comes back as the tool
+  result (e.g. `✖ Invalid input: expected array → at root.tools`), the builder rewrites the file and the
+  second `save_agent_tree` call succeeds.
+- What & why: Models often wrap JSON in Markdown code fences or add a sentence around it. `stripJsonFences`
+  removes the fences and keeps only the text from the first `{` to the last `}` before `JSON.parse`.
+  `parseAgentTreeText` then validates with the Zod schema. Instead of throwing, it returns an error string
+  (bad JSON, or `z.prettifyError`'s list of exactly which field is wrong and where). The tool hands that
+  text back to the agent, which is what lets it repair its own output.
