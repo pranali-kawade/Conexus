@@ -32,6 +32,9 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   there is another page. This avoids a separate `countDocuments` query.
 - **T3.3** The "Load more" button is added together with the Redux-driven list in T3.4, because the
   dashboard still used the hard-coded array during T3.3.
+- **All tasks** No `.env.example` file. The team keeps all secrets in their own `.env.local` and asked
+  for no other env file, so the list of variable names (no values) lives in `docs/SETUP.md` section 2
+  instead. This replaces the `CLAUDE.md` rule to keep `.env.example` in sync.
 - **T4.1** Model env layout: `LLM_SMALL_MODEL` and `LLM_LARGE_MODEL` are model names, and `LLM_PROVIDER`
   ("fireworks" or "cerebras", default fireworks) says which provider hosts them. `FIREWORKS_MODEL` and
   `CEREBRAS_MODEL` are the per-provider defaults the task asks for, used when an AgentTree node names a

@@ -253,7 +253,7 @@ One entry per task: files changed, how to test it, and what was built and why.
 **Week 3 complete.**
 
 ## T4.1 LLM factory
-- Files: `src/lib/llm/factory.ts`, `.env.example`, `package.json`
+- Files: `src/lib/llm/factory.ts`, `docs/SETUP.md` (env names), `package.json`
 - Test: used by the chat stream (T4.2). With the env set, sending a chat message gets a model reply.
 - What & why: `getModel(provider, modelName?, maxTokens?)` returns a LangChain chat model for Fireworks or
   Cerebras, so the rest of the app never imports a provider class directly. Every model gets

@@ -23,5 +23,20 @@ Manual steps we do ourselves (Claude Code cannot do these).
 
 ## 2. Environment variables
 
-Copy `.env.example` to `.env.local` and fill in every value. `BETTER_AUTH_SECRET` can be any long random
-string, for example the output of `openssl rand -base64 32`.
+All secrets live in `.env.local` (we create and fill it ourselves; the repo has no other env file).
+The code reads these names through `process.env`. Check that `.env.local` uses exactly these names:
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `BETTER_AUTH_SECRET` | T2.1 | Any long random string, e.g. `openssl rand -base64 32` |
+| `BETTER_AUTH_URL` | T2.1 | `http://localhost:3000` |
+| `GOOGLE_CLIENT_ID` | T2.1 | From section 1 |
+| `GOOGLE_CLIENT_SECRET` | T2.1 | From section 1 |
+| `MONGODB_URI` | T2.1, T2.3 | MongoDB connection string |
+| `FIREWORKS_API_KEY` | T4.1 | Read by `@langchain/fireworks` |
+| `CEREBRAS_API_KEY` | T4.1 | Read by `@langchain/cerebras` |
+| `LLM_PROVIDER` | T4.1 | `fireworks` or `cerebras`: which one hosts the two models below (default `fireworks`) |
+| `LLM_SMALL_MODEL` | T4.1 | Cheap model: memoryAgent, summaries, compression |
+| `LLM_LARGE_MODEL` | T4.1 | Larger model: agentBuilder only |
+| `FIREWORKS_MODEL` | T4.1 | Default Fireworks model for AgentTree nodes that don't name one |
+| `CEREBRAS_MODEL` | T4.1 | Default Cerebras model for AgentTree nodes that don't name one |
