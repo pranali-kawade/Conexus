@@ -25,3 +25,6 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T3.1** `src/store/index.ts` exports `makeStore()` (which calls `configureStore`) instead of a single
   store object. This is Redux's recommended setup for the Next.js App Router: the server renders for many
   users, so each browser gets its own store, created once in `StoreProvider` (T3.9).
+- **T3.2** The "creating" state for the New Project button (T3.5) is local component state, not a slice
+  field, so the slice state stays exactly `{ items, isPending, error, hasMore }` as the task says.
+  `isPending` is only for loading the list.

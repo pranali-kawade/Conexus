@@ -176,3 +176,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   calls `configureStore`; `RootState` and `AppDispatch` are derived from it so they update automatically as
   slices are added. `hooks.ts` makes typed versions of `useDispatch`/`useSelector` with React-Redux's
   `withTypes()`, so components get autocomplete and type errors instead of `any`.
+
+## T3.2 projectSlice
+- Files: `src/store/slices/projectSlice.ts`, `src/store/index.ts`
+- Test: used from T3.4; the Redux state has `projects: { items, isPending, error, hasMore }`.
+- What & why: A Redux Toolkit slice for the project list. Three thunks (`createAsyncThunk`) call the API
+  through `makeHttpRequest`: `fetchProjects({ skip, limit })`, `createProject()` and
+  `updateProjectName({ id, name })`. Each has pending/fulfilled/rejected handlers: pending clears the error
+  (and sets `isPending` for the list), fulfilled stores the result, rejected saves the error message.
+  The first page replaces `items` and later pages are appended, which makes "Load more" work.
