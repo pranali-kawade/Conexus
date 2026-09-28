@@ -647,3 +647,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   The TypeScript types are inferred from the schema so they can't drift. The Project model gets
   `agentTree` as `Mixed` (MongoDB stores any JSON); correctness is enforced by Zod before saving. The
   dashboard list query skips `agentTree` so it stays small.
+
+## T8.2 Edge validation
+- Files: `src/lib/agentTree/isValidConnection.ts`, `src/components/canvas/Canvas.tsx`
+- Test (after T8.6 enables drawing edges): dragging from Input to a Model, or from a Tool/Model to
+  anything, shows no connection line snapping and creates nothing; Agent → Worker, Agent → Model,
+  Worker → Tool work. Connecting a second agent into a worker that already has a parent is refused.
+- What & why: React Flow calls `isValidConnection` while the user drags a new edge; returning `false`
+  blocks it. Rules: (1) a table of allowed source → target node types (Input→Agent, Agent→SubAgent,
+  Agent/SubAgent→Model, Agent/SubAgent→Tool); (2) it must stay a tree: each node has one parent, each
+  agent one model, and the input feeds one root; (3) no cycles: before adding source → target we walk the
+  existing edges from target (depth-first with a stack); if we can reach source, the new edge would close
+  a loop.

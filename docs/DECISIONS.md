@@ -83,6 +83,9 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   clone) fails on `@langchain/community`'s optional stagehand peer (zod 3 vs our zod 4).
 - **T6.9** Added `serverExternalPackages: ["pdf-parse"]` to `next.config.ts` (pdf-parse's recommended
   Next.js setup). This couldn't be verified without running the app; see BLOCKERS.md.
+- **T8.2** Besides the task's type rules and the cycle check, `isValidConnection` enforces the three rules
+  that make the canvas convertible back into a tree (T8.4): one parent per node, one model per agent, one
+  root agent under the input. SubAgent → SubAgent is rejected, as the task lists only Agent → SubAgent.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

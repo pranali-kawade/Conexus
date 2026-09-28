@@ -29,6 +29,7 @@ import {
 } from "@/components/canvas/types";
 import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
 import { Button } from "@/components/ui/button";
+import { isValidConnection } from "@/lib/agentTree/isValidConnection";
 
 // Maps each node `type` to the component that draws it. Defined outside the component so React Flow
 // doesn't see a "new" object on every render.
@@ -123,6 +124,7 @@ function CanvasEditor() {
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
+            isValidConnection={(connection) => isValidConnection(connection, nodes, edges)}
             nodeTypes={nodeTypes}
             fitView
           >
