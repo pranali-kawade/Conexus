@@ -13,12 +13,15 @@ needed before the feature works.
 4. **PDF parsing untested (T6.9).** `pdf-parse` v2 loads pdf.js at runtime. `next.config.ts` marks it as a
    server-external package, which is the documented fix, but nobody has run it yet. If the first PDF
    upload fails with a pdf.js "worker" or "module not found" error, tell Claude Code the exact error.
-6. **Google APIs + new scopes (T11.1).** In Google Cloud Console enable the Gmail, Calendar and Sheets APIs
-   and add the three scopes to the consent screen (`docs/SETUP.md` section 1b). Then every team member must
-   sign out and sign in again so the stored refresh token includes them.
 5. **Socket.io + Next dev untested (T10.1).** API routes reach the Socket.io server through `globalThis.io`,
    which works when Next runs its route handlers in the same Node process as `server.ts` (the normal
    custom-server setup). If live updates never arrive (no `tool-start` frames in the browser's websocket)
    while the console shows `[tool] start ...`, tell Claude Code; the fallback is emitting through a small
    internal HTTP endpoint on the server. Also: use `npm run dev` (not `next dev`), otherwise there is no
    Socket.io server at all.
+6. **Google APIs + new scopes (T11.1).** In Google Cloud Console enable the Gmail, Calendar and Sheets APIs
+   and add the three scopes to the consent screen (`docs/SETUP.md` section 1b). Then every team member must
+   sign out and sign in again so the stored refresh token includes them.
+7. **Nothing has been run (all tasks).** Per CLAUDE.md, Claude Code only ran `npm run lint` and
+   `npx tsc --noEmit` (both clean after every task). No page, API route or LLM/API call has been executed.
+   Use `docs/TEST_PLAN.md` for the first real run.
