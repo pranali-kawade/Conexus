@@ -808,3 +808,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   `keep: { messages: 6 }` summarize the oldest messages with the small model (max 512 tokens) into one
   summary message and keep the last 6 word for word. It is added to both agents next to the monitoring
   middleware. The summary model isn't tagged as an answer, so it never streams to the chat.
+
+## T9.7 Sub-agent returns a filename
+- Files: `src/agent/tools/subagent.ts`, `src/agent/graph.ts`
+- Test: after a `spawn_subagent` call, `workspace/<projectId>/subagents/<name>-<timestamp>.md` holds the
+  helper's full result, the tool result in the console is just `DONE: subagents/...md`, and the builder
+  then calls `read_file` on it.
+- What & why: A sub-agent's full output can be long; if it came back as the tool result, all of it would
+  sit in the builder's message history and be re-sent on every later LLM call. Instead, every sub-agent's
+  instructions end with mandatory output rules: write the complete result to a given file
+  (`subagents/<slug>-<timestamp>.md`, unique per call) and reply with only `DONE: <filename>`. The builder's
+  instructions say to read that file, so it pulls the content in only when (and as much as, thanks to
+  `read_file`'s paging) it needs.
