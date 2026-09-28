@@ -131,3 +131,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   never read or change another user's project. Results are converted to a plain `ProjectDTO`
   (`id`, `name`, `updatedAt` as a string) that can be sent as JSON. A malformed id returns `null`
   instead of crashing with a Mongoose CastError.
+
+## T2.6 withAuth + withHeaderHandler
+- Files: `src/lib/api/withAuth.ts`, `src/lib/api/withHeaderHandler.ts`
+- Test: calling `POST /api/projects` while logged out returns `401 { error: "Unauthorized" }`; any server
+  error returns `500 { error: "<message>" }` and is printed in the server console.
+- What & why: Two small higher-order functions (functions that take a handler and return a new handler)
+  so every API route gets the same auth check and error handling without repeating code. `withAuth`
+  reads the session from the request headers and passes `user` to the handler. `withHeaderHandler`
+  wraps everything in try/catch. Usage: `export const POST = withHeaderHandler(withAuth(async (req, ctx, user) => ...))`.
+  They are generic over `ctx`, so dynamic routes keep their typed `params`.
