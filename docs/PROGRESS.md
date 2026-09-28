@@ -572,3 +572,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   go out, target = edges come in), a `position`, and an `id` from the shared `HANDLE` constant, laid out
   exactly as in the task's table. Edges reference `sourceHandle`/`targetHandle` by those ids, which is
   also what T8.7's direction rules check (e.g. a Tool only has a Top target handle, so nothing can leave it).
+
+## T7.4 Positions
+- Files: none new — node objects already carry `position: { x, y }` (see `Canvas.tsx`), and T7.8's
+  `buildNodes` copies `position` straight from the AgentTree JSON.
+- Test: after saving a tree (T8.5), change a node's `position` in the MongoDB document and reload — the node
+  appears at exactly those pixel coordinates.
+- What & why: React Flow positions nodes in "flow coordinates" (pixels at zoom 1, origin top-left).
+  Storing the same numbers in the JSON means what you saved is exactly what you see after reload, with no
+  conversion step. Zooming and panning change the view, not the stored positions.
