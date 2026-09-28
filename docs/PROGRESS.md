@@ -212,3 +212,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   loaded, so "Load more" also shows them). The New Project button now dispatches the `createProject` thunk.
   It sets a local `isCreating` flag first, which disables the button and swaps the Plus icon for a spinning
   `Loader2`; the flag stays on until the page navigates away (or resets on error).
+
+## T3.6 formatDate
+- Files: `src/helpers/formatDate.ts`, `src/components/dashboard/ProjectCard.tsx`
+- Test: a new project's card says "Updated just now"; after a few minutes "Updated 5 min ago"; older
+  projects show a date like "Updated Jul 29, 2026".
+- What & why: Turns an ISO date string into friendly text by comparing it with `Date.now()`: under a
+  minute → "just now", under an hour → minutes, under a day → hours, otherwise the date formatted with
+  the built-in `Intl.DateTimeFormat` (month short, day, year). No date library is needed for this. The
+  formatter is created once at module level because building one is slower than using it.
