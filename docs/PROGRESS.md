@@ -141,3 +141,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   reads the session from the request headers and passes `user` to the handler. `withHeaderHandler`
   wraps everything in try/catch. Usage: `export const POST = withHeaderHandler(withAuth(async (req, ctx, user) => ...))`.
   They are generic over `ctx`, so dynamic routes keep their typed `params`.
+
+## T2.7 POST /api/projects
+- Files: `src/app/api/projects/route.ts`, `src/components/dashboard/NewProjectButton.tsx`, `src/app/(private)/dashboard/page.tsx`
+- Test: click "+ New Project" → a new document appears in the `projects` collection and the browser opens
+  `/workflows/<new id>`.
+- What & why: The route is wrapped in `withHeaderHandler(withAuth(...))`, so only logged-in users can
+  create projects and errors become JSON. It asks `ProjectService` to create a project owned by
+  `user.id` and returns `{ id }` with status 201 ("Created"). The button is a small client component
+  (the dashboard page stays a server component) that posts, then navigates to the new project.
