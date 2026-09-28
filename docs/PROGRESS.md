@@ -885,3 +885,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   call (down to depth 2). `POST /api/agents/execute` always loads the tree from MongoDB (never from the
   request) and streams the root agent's answer. The SSE plumbing both chat routes share moved into
   `src/lib/sse.ts` (`sseResponse`, `forwardAnswerTokens`), and `useChatStream` now takes the URL.
+
+## T10.4 update-todos flag
+- Files: none changed — `src/agent/tools/todos.ts` (T10.1) is the only place that emits `update-todos`.
+- Test: during a builder run, the browser's websocket frames show one `update-todos` per `write_todos` call
+  (a handful per run), not hundreds while text streams.
+- What & why: Pushing the to-do list on every streamed token would send the same list hundreds of times and
+  re-render the checklist constantly. The event is emitted inside `write_todos` right after the file is
+  written, so it fires only when the plan actually changes. Tokens travel separately over the SSE stream.
