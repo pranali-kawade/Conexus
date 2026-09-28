@@ -726,3 +726,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   so it can sit inside the server layout, and v11 injects its own CSS. The Save handler calls
   `toast.success` / `toast.error`; on a 400 the error text is the Zod message that `makeHttpRequest`
   threw.
+
+## T8.9 Load from DB
+- Files: `src/components/canvas/utils/buildNodes.ts` (`applyDBNodes`), `src/components/canvas/Canvas.tsx`,
+  `src/components/workspace/Workspace.tsx`
+- Test: a new project's canvas shows only the "Chat input" node. Build a tree, Save, reload the page —
+  the same tree appears in the same places.
+- What & why: The hard-coded example nodes are gone. The Workspace already loads the project (T3.7), so
+  it now passes `project.agentTree` to the canvas, and only renders the canvas once the project has
+  loaded. `applyDBNodes(agentTree)` validates the stored JSON with the Zod schema and runs
+  `buildNodes`/`buildEdges`; if there's no tree (or it no longer matches the schema) it returns just the
+  InputNode. It runs once, inside a `useState` initializer, so later re-renders don't reset the canvas
+  and throw away unsaved edits.
+
+**Week 8 complete.**

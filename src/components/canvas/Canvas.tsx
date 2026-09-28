@@ -25,13 +25,8 @@ import ModelNode from "@/components/canvas/nodes/ModelNode";
 import SubAgentNode from "@/components/canvas/nodes/SubAgentNode";
 import ToolNode from "@/components/canvas/nodes/ToolNode";
 import RightPanel from "@/components/canvas/RightPanel";
-import {
-  HANDLE,
-  type AgentFlowNode,
-  type AgentNodeData,
-  type FlowNode,
-  type SubAgentFlowNode,
-} from "@/components/canvas/types";
+import type { AgentFlowNode, AgentNodeData, FlowNode, SubAgentFlowNode } from "@/components/canvas/types";
+import { applyDBNodes } from "@/components/canvas/utils/buildNodes";
 import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
 import { Button } from "@/components/ui/button";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
@@ -48,34 +43,17 @@ const nodeTypes = {
   tool: ToolNode,
 };
 
-// Hard-coded for now; nodes come from the saved AgentTree in Week 8.
-const initialNodes: FlowNode[] = [
-  { id: "input", type: "inputNode", position: { x: 0, y: 150 }, data: { label: "Chat input" } },
-  {
-    id: "manager",
-    type: "agent",
-    position: { x: 220, y: 120 },
-    data: { name: "Manager", description: "Plans the work and delegates to workers", instructions: "" },
-  },
-  { id: "model", type: "model", position: { x: 560, y: 110 }, data: { provider: "fireworks", name: "" } },
-  { id: "worker", type: "subagent", position: { x: 240, y: 320 }, data: { name: "Researcher", description: "", instructions: "" } },
-  { id: "tool", type: "tool", position: { x: 260, y: 480 }, data: { name: "web_search" } },
-];
-
-const initialEdges: Edge[] = [
-  { id: "input-manager", source: "input", sourceHandle: HANDLE.out, target: "manager", targetHandle: HANDLE.in },
-  { id: "manager-model", source: "manager", sourceHandle: HANDLE.model, target: "model", targetHandle: HANDLE.in },
-  { id: "manager-worker", source: "manager", sourceHandle: HANDLE.children, target: "worker", targetHandle: HANDLE.in },
-  { id: "worker-tool", source: "worker", sourceHandle: HANDLE.children, target: "tool", targetHandle: HANDLE.in },
-];
-
 const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
-function CanvasEditor({ projectId }: { projectId: string }) {
+type Props = { projectId: string; agentTree: unknown };
+
+function CanvasEditor({ projectId, agentTree }: Props) {
+  // Build the canvas from the saved tree once, on page load.
+  const [initial] = useState(() => applyDBNodes(agentTree));
   // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
-  // (drag = position change, select, remove) to that state. Positions are saved to the DB in Week 8.
-  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialEdges);
+  // (drag = position change, select, remove) to that state.
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initial.nodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initial.edges);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   // True when the canvas has changes that aren't saved yet (shown as a dot on the Save button).
@@ -200,10 +178,10 @@ function CanvasEditor({ projectId }: { projectId: string }) {
 }
 
 // useReactFlow() only works inside a ReactFlowProvider, so the editor is wrapped in one.
-export default function Canvas({ projectId }: { projectId: string }) {
+export default function Canvas({ projectId, agentTree }: Props) {
   return (
     <ReactFlowProvider>
-      <CanvasEditor projectId={projectId} />
+      <CanvasEditor projectId={projectId} agentTree={agentTree} />
     </ReactFlowProvider>
   );
 }

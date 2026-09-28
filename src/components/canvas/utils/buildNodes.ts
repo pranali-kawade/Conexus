@@ -1,6 +1,6 @@
 import type { Edge, XYPosition } from "@xyflow/react";
 import { HANDLE, type FlowNode } from "@/components/canvas/types";
-import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
+import { agentTreeSchema, type AgentNode, type AgentTree } from "@/lib/agentTree/schema";
 
 // Sizes used by the automatic layout (roughly the rendered node sizes plus spacing).
 const AGENT_WIDTH = 240;
@@ -105,4 +105,17 @@ export function buildEdges(tree: AgentTree): Edge[] {
   const edges: Edge[] = [edge(INPUT_NODE_ID, HANDLE.out, tree.root.id)];
   connect(tree.root, edges);
   return edges;
+}
+
+// Turns the project's saved agentTree (from the DB) into the canvas. With no tree (or one that no longer
+// matches the schema), the canvas starts with just the chat input node.
+export function applyDBNodes(agentTree: unknown): { nodes: FlowNode[]; edges: Edge[] } {
+  const parsed = agentTreeSchema.safeParse(agentTree);
+  if (!parsed.success) {
+    return {
+      nodes: [{ id: INPUT_NODE_ID, type: "inputNode", position: { x: 0, y: 0 }, data: { label: "Chat input" } }],
+      edges: [],
+    };
+  }
+  return { nodes: buildNodes(parsed.data), edges: buildEdges(parsed.data) };
 }

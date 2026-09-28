@@ -76,7 +76,11 @@ export default function Workspace({ projectId }: { projectId: string }) {
           onMouseDown={() => setIsDragging(true)}
         />
         <section className="min-w-0 flex-1 bg-muted/30">
-          <Canvas projectId={projectId} />
+          {project ? (
+            <Canvas projectId={project.id} agentTree={project.agentTree} />
+          ) : (
+            <p className="p-4 text-sm text-muted-foreground">Loading canvas...</p>
+          )}
         </section>
       </div>
     </div>
