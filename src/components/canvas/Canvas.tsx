@@ -18,6 +18,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Loader2, PanelRightClose, PanelRightOpen, Save } from "lucide-react";
+import { toast } from "react-toastify";
 import AgentNode from "@/components/canvas/nodes/AgentNode";
 import InputNode from "@/components/canvas/nodes/InputNode";
 import ModelNode from "@/components/canvas/nodes/ModelNode";
@@ -141,9 +142,10 @@ function CanvasEditor({ projectId }: { projectId: string }) {
       const tree = treeFromCanvas(nodes, edges);
       await makeHttpRequest(`/api/projects/${projectId}/tree`, { method: "PUT", body: tree });
       setIsDirty(false);
-      alert("Workflow saved");
+      toast.success("Workflow saved");
     } catch (error) {
-      alert((error as Error).message);
+      // For a 400 this is Zod's message, e.g. which field of the tree is invalid.
+      toast.error((error as Error).message);
     } finally {
       setIsSaving(false);
     }

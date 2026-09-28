@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ToastContainer } from "react-toastify";
 import "@/app/globals.css";
 import StoreProvider from "@/store/StoreProvider";
 
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     >
       <body className="min-h-full flex flex-col">
         <StoreProvider>{children}</StoreProvider>
+        <ToastContainer position="bottom-right" autoClose={4000} />
       </body>
     </html>
   );

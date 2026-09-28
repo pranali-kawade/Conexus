@@ -715,3 +715,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   (the only target handle each node has, e.g. Top for Tools) and start from the expected source handle:
   Input → `out` (Right), Agent → Model → `model` (Right), everything else → `children` (Bottom). These are
   the same handles `buildEdges` uses, so drawn and generated edges look identical.
+
+## T8.8 Toasts
+- Files: `src/app/layout.tsx`, `src/components/canvas/Canvas.tsx`, `package.json`
+- Test: Save a valid tree → green "Workflow saved" toast bottom-right. Disconnect the input and Save →
+  red toast "Connect the chat input to an agent before saving." A tree the server rejects → red toast
+  with the Zod message.
+- What & why: `react-toastify` shows small messages that fade out, instead of blocking `alert()` pop-ups.
+  One `<ToastContainer>` in the root layout renders all toasts. The library marks itself `'use client'`,
+  so it can sit inside the server layout, and v11 injects its own CSS. The Save handler calls
+  `toast.success` / `toast.error`; on a 400 the error text is the Zod message that `makeHttpRequest`
+  threw.
