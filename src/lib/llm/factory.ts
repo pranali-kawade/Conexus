@@ -55,6 +55,13 @@ export function getSmallModel(maxTokens: number = MAX_TOKENS.chat, tags: string[
   return getModel(defaultProvider(), process.env.LLM_SMALL_MODEL, maxTokens, tags);
 }
 
+// Vision-capable model for the read_image tool (e.g. a Qwen-VL model). Always on Fireworks, because
+// Cerebras doesn't host vision models.
+export function getVisionModel(maxTokens: number = MAX_TOKENS.summary): BaseChatModel {
+  if (!process.env.LLM_VISION_MODEL) throw new Error("LLM_VISION_MODEL is not set in .env.local");
+  return getModel("fireworks", process.env.LLM_VISION_MODEL, maxTokens);
+}
+
 // Larger model: only the agentBuilder uses it.
 export function getLargeModel(maxTokens: number = MAX_TOKENS.agentTree, tags: string[] = []): BaseChatModel {
   if (!process.env.LLM_LARGE_MODEL) throw new Error("LLM_LARGE_MODEL is not set in .env.local");

@@ -60,3 +60,4 @@ The code reads these names through `process.env`. Check that `.env.local` uses e
 | `COHERE_API_KEY` | T6.1 | Cohere key |
 | `COHERE_EMBED_MODEL` | T6.1 | Must be `embed-english-v3.0` (1024 dimensions, matches the index) |
 | `EXA_API_KEY` | T11.5 | Exa web search key |
+| `LLM_VISION_MODEL` | T11.7 | A vision-capable **Fireworks** model id (read_image always uses Fireworks) |

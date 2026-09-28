@@ -1023,3 +1023,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   pages don't mix into PDF answers. The paperclip is a hidden `<input type="file">` opened by an icon
   button; the file goes to `POST /api/rag/upload` as `FormData`. `makeHttpRequest` now passes `FormData`
   through unchanged (the browser sets the multipart header), so the upload still uses the shared helper.
+
+## T11.7 Image reader
+- Files: `src/agent/tools/readImage.ts`, `src/lib/llm/factory.ts` (`getVisionModel`), `docs/SETUP.md`
+  (`LLM_VISION_MODEL`)
+- Test: a workflow agent with `read_image` — "what's in this picture? https://…/photo.jpg" → the console shows
+  `[llm] read_image …` and the agent describes the image (including any text in it).
+- What & why: `read_image(url, question?)` downloads the image with `fetch` (http/https only, 15 s timeout,
+  must be `image/*`, max 5 MB), converts the bytes to base64 and sends them as a `data:` URL inside an
+  OpenAI-style `image_url` content block, which Fireworks' OpenAI-compatible API accepts. The model comes
+  from the factory like every other model (`maxRetries: 1`, 512-token cap). It is always a Fireworks model
+  because Cerebras doesn't host vision models. The tool returns plain text, so any agent (even one on a
+  text-only model) can "see" images through it.
