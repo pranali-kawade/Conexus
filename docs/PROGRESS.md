@@ -669,3 +669,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   agent → its model, each agent → each tool. Workers have only a Bottom source handle, so their model edge
   leaves from the bottom. Edge ids are `source->target`, and node ids come from the same helpers as
   `buildNodes`, so the edges always point at existing nodes. It lives next to `buildNodes` for that reason.
+
+## T8.4 Nested extraction
+- Files: `src/lib/agentTree/treeFromCanvas.ts`
+- Test: used by Save (T8.5). Build a small tree by hand, save, reload — the same agents, tools, models,
+  nesting and positions come back. Saving with the input not connected shows "Connect the chat input to
+  an agent before saving."
+- What & why: The reverse of `buildNodes` + `buildEdges`. It finds the agent connected to the chat input
+  (the root), then recursively follows that agent's outgoing edges: a model node becomes `model`, tool
+  nodes become `tools` names, agent/sub-agent nodes become `children` (built the same way). Each agent's
+  current `position` (rounded to whole pixels) is saved, so layout changes persist. An agent without a
+  model node gets the provider default. Nodes not connected to the tree are left out, and a `visited` set
+  guards against loops.
