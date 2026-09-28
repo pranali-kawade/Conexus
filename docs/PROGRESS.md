@@ -621,3 +621,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   how wide it needs to be (`subtreeWidth`) and the children are spread side by side under their parent
   using those widths, so sibling subtrees can't overlap. Model/tool ids are derived from the agent id
   (`<agentId>__model`, `<agentId>__tool__<name>`), so they stay stable between loads.
+
+## T7.9 Right panel
+- Files: `src/components/canvas/RightPanel.tsx`, `src/components/canvas/Canvas.tsx`
+- Test: click "Agent" / "SubAgent" — a node appears near the centre of the view. Type "sheet" in the tool
+  search — only the Sheets tools remain; click one to add it. Click an agent node — "Agent Settings" shows
+  its name/description/instructions, and typing updates the node on the canvas live. The icon in the
+  canvas header hides and shows the panel.
+- What & why: The panel is a plain presentational component; all node state stays in `Canvas.tsx`, which
+  passes down the selected agent and three callbacks (add agent, add tool, update agent). Editing uses
+  `setNodes` with an immutable update of that one node's `data`, so React Flow re-renders it. New nodes
+  are placed with `getCenteredRandomPosition` (T7.7), which needs `useReactFlow()`, so the editor is now
+  wrapped in a `ReactFlowProvider`. The tool list is static for now; T11.8 switches it to the registry.
+
+**Week 7 complete.**

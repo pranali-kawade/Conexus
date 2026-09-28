@@ -1,21 +1,34 @@
 "use client";
 
+import { useRef, useState } from "react";
 import {
   Background,
   Controls,
   MiniMap,
   ReactFlow,
+  ReactFlowProvider,
   useEdgesState,
   useNodesState,
+  useReactFlow,
   type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import AgentNode from "@/components/canvas/nodes/AgentNode";
 import InputNode from "@/components/canvas/nodes/InputNode";
 import ModelNode from "@/components/canvas/nodes/ModelNode";
 import SubAgentNode from "@/components/canvas/nodes/SubAgentNode";
 import ToolNode from "@/components/canvas/nodes/ToolNode";
-import { HANDLE, type FlowNode } from "@/components/canvas/types";
+import RightPanel from "@/components/canvas/RightPanel";
+import {
+  HANDLE,
+  type AgentFlowNode,
+  type AgentNodeData,
+  type FlowNode,
+  type SubAgentFlowNode,
+} from "@/components/canvas/types";
+import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
+import { Button } from "@/components/ui/button";
 
 // Maps each node `type` to the component that draws it. Defined outside the component so React Flow
 // doesn't see a "new" object on every render.
@@ -48,26 +61,89 @@ const initialEdges: Edge[] = [
   { id: "worker-tool", source: "worker", sourceHandle: HANDLE.children, target: "tool", targetHandle: HANDLE.in },
 ];
 
-export default function Canvas() {
+const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
+
+function CanvasEditor() {
   // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
   // (drag = position change, select, remove) to that state. Positions are saved to the DB in Week 8.
-  const [nodes, , onNodesChange] = useNodesState<FlowNode>(initialNodes);
+  const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initialNodes);
   const [edges, , onEdgesChange] = useEdgesState<Edge>(initialEdges);
+  const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const flowRef = useRef<HTMLDivElement>(null);
+  const { screenToFlowPosition } = useReactFlow();
+
+  // The agent/sub-agent currently selected on the canvas, shown in the right panel's settings form.
+  const selectedAgent =
+    nodes.find(
+      (n): n is AgentFlowNode | SubAgentFlowNode => !!n.selected && (n.type === "agent" || n.type === "subagent")
+    ) ?? null;
+
+  function newPosition() {
+    return flowRef.current ? getCenteredRandomPosition(screenToFlowPosition, flowRef.current) : { x: 0, y: 0 };
+  }
+
+  function addAgent(type: "agent" | "subagent") {
+    const data = { name: type === "agent" ? "New agent" : "New worker", description: "", instructions: "" };
+    const node: FlowNode =
+      type === "agent"
+        ? { id: newId("agent"), type: "agent", position: newPosition(), data }
+        : { id: newId("subagent"), type: "subagent", position: newPosition(), data };
+    setNodes((nds) => [...nds, node]);
+  }
+
+  function addTool(name: string) {
+    setNodes((nds) => [...nds, { id: newId("tool"), type: "tool", position: newPosition(), data: { name } }]);
+  }
+
+  function updateAgent(id: string, patch: Partial<AgentNodeData>) {
+    setNodes((nds) =>
+      nds.map((n) =>
+        n.id === id && (n.type === "agent" || n.type === "subagent") ? { ...n, data: { ...n.data, ...patch } } : n
+      )
+    );
+  }
 
   return (
-    <div className="h-full w-full">
-      <ReactFlow
-        nodes={nodes}
-        edges={edges}
-        onNodesChange={onNodesChange}
-        onEdgesChange={onEdgesChange}
-        nodeTypes={nodeTypes}
-        fitView
-      >
-        <Background />
-        <Controls />
-        <MiniMap />
-      </ReactFlow>
+    <div className="flex h-full flex-col">
+      <div className="flex h-10 shrink-0 items-center justify-end gap-2 border-b bg-background px-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setIsPanelOpen((open) => !open)}
+          aria-label={isPanelOpen ? "Hide panel" : "Show panel"}
+        >
+          {isPanelOpen ? <PanelRightClose /> : <PanelRightOpen />}
+        </Button>
+      </div>
+
+      <div className="flex min-h-0 flex-1">
+        <div ref={flowRef} className="min-w-0 flex-1">
+          <ReactFlow
+            nodes={nodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            nodeTypes={nodeTypes}
+            fitView
+          >
+            <Background />
+            <Controls />
+            <MiniMap />
+          </ReactFlow>
+        </div>
+        {isPanelOpen && (
+          <RightPanel selected={selectedAgent} onAddAgent={addAgent} onAddTool={addTool} onUpdateAgent={updateAgent} />
+        )}
+      </div>
     </div>
+  );
+}
+
+// useReactFlow() only works inside a ReactFlowProvider, so the editor is wrapped in one.
+export default function Canvas() {
+  return (
+    <ReactFlowProvider>
+      <CanvasEditor />
+    </ReactFlowProvider>
   );
 }
