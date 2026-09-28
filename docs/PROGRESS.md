@@ -54,3 +54,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   so the whole card is clickable. The date is shown raw for now (formatted in T3.6). The dashboard maps a
   hard-coded array to cards; it is replaced with real data from Redux in T3.4. Tailwind's responsive
   `grid-cols-*` classes make the grid adapt to screen width.
+
+## T1.7 Lucide icons
+- Files: `src/components/layout/Navbar.tsx`, `src/app/(private)/dashboard/page.tsx`, `src/components/workspace/Workspace.tsx`
+- Test: the dashboard button shows a Plus icon, the avatar menu shows LogOut next to "Sign out", and the
+  workflow page's chat panel has a Send icon button.
+- What & why: `lucide-react` was already installed by `shadcn init` (it is shadcn's icon set), so nothing
+  new was installed. Icons are plain React components (`<Plus />`), sized automatically by the shadcn
+  Button styles. The chat panel got a minimal input + Send button so the Send icon has a place; the form
+  does nothing yet (the chat stream comes in Week 4).

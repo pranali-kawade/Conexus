@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import ProjectCard from "@/components/dashboard/ProjectCard";
 import { Button } from "@/components/ui/button";
 
@@ -13,7 +14,10 @@ export default function DashboardPage() {
     <div className="p-6">
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">My Projects</h1>
-        <Button>+ New Project</Button>
+        <Button>
+          <Plus />
+          New Project
+        </Button>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {projects.map((project) => (
