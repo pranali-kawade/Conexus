@@ -1086,3 +1086,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   for writing one: role, goal, tools (only its own, by exact name), output format, constraints; plain
   words, concrete values, under ~120 words, plus a worked example. It's loaded like every skill (T12.1),
   and the builder's AgentTree rules now say explicitly to follow it for every agent's `instructions`.
+
+## T12.3–T12.9 Test checklist
+- Files: `docs/TEST_PLAN.md`
+- Test: follow `docs/TEST_PLAN.md` top to bottom and fill in each **Result** line.
+- What & why: One manual test per requirement (PDF in Execution, self-repair after a Zod error, real Google
+  Sheet row, registry check, no-overlap layout, email + calendar from one prompt, end-to-end with 5 agent
+  types), each with exact steps, the prompts to type, what to see in the UI and in the server console, and
+  an empty Result line. Every result says "not run yet" because Claude Code wasn't allowed to run the app
+  or call APIs. T12.6 needed no new code: the schema only accepts `TOOL_NAMES`, the registry's type must
+  match that list, and both the save route and `save_agent_tree` validate with the schema; the test plan
+  shows how to see the 400. No Jest/Playwright, as the task says.
+
+**Week 12 complete.**
