@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getProjectId, getWorkspaceRoot, resolveSafe } from "@/agent/workspace";
 
 const MAX_GLOB_RESULTS = 100;
+const MAX_GREP_RESULTS = 50;
 
 // Tool errors are returned as text (not thrown) so the agent can read them and try again.
 function errorText(error: unknown): string {
@@ -102,6 +103,45 @@ export const globFilesTool = tool(
     description: "List files in the project workspace that match a glob pattern (max 100), e.g. **/*.md",
     schema: z.object({
       pattern: z.string().describe("Glob pattern relative to the workspace, e.g. memory/**/*.md"),
+    }),
+  }
+);
+
+export const grepFilesTool = tool(
+  async ({ regex, globPattern }, config) => {
+    try {
+      const projectId = getProjectId(config);
+      let re: RegExp;
+      try {
+        re = new RegExp(regex);
+      } catch {
+        return `Error: "${regex}" is not a valid regular expression`;
+      }
+
+      const results: string[] = [];
+      for (const rel of await globInWorkspace(projectId, globPattern ?? "**/*")) {
+        const lines = (await fs.readFile(resolveSafe(projectId, rel), "utf8")).split("\n");
+        for (let i = 0; i < lines.length && results.length < MAX_GREP_RESULTS; i++) {
+          if (re.test(lines[i])) results.push(`${rel}:${i + 1}: ${lines[i].trim()}`);
+        }
+        if (results.length >= MAX_GREP_RESULTS) break;
+      }
+
+      if (results.length === 0) return "No matches.";
+      return results.length >= MAX_GREP_RESULTS
+        ? `${results.join("\n")}\n[stopped at ${MAX_GREP_RESULTS} matches]`
+        : results.join("\n");
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "grep_files",
+    description:
+      "Search file contents in the project workspace with a regular expression. Returns file:line: text (max 50).",
+    schema: z.object({
+      regex: z.string().describe("JavaScript regular expression, e.g. invoice|receipt"),
+      globPattern: z.string().optional().describe("Only search files matching this glob (default **/*)"),
     }),
   }
 );

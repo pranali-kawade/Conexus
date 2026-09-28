@@ -387,3 +387,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   results are relative paths inside it. Patterns that are absolute or contain `..` are rejected before
   searching, and each match is checked with `resolveSafe` as a second guard. At most 100 paths are
   returned (with a note when there are more) so a big folder can't flood the model's context.
+
+## T5.5 grep tool
+- Files: `src/agent/tools/fs/index.ts`
+- Test: after some chats, ask an agent to "find where I mentioned invoices" — it calls
+  `grep_files("invoice", "memory/**/*.md")` and gets lines like `memory/daily/2026-09-28.md:4: ...`.
+- What & why: `grep_files(regex, globPattern?)` picks files with the same safe glob helper as T5.4
+  (default `**/*`), reads each with `fs.readFile`, and tests every line with a JavaScript `RegExp`. Matches
+  come back as `file:line: text`, 1-based line numbers like real grep. It stops at 50 matches. It's plain
+  Node rather than running the `grep` command, so there is no shell, no command injection risk, and it
+  works the same on every OS. An invalid regex returns a clear error message.
