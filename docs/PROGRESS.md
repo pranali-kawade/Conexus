@@ -347,3 +347,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   message count or the last message's text changes.
 
 **Week 4 complete.**
+
+## T5.1 File tools
+- Files: `src/agent/tools/fs/index.ts`, `src/agent/workspace.ts` (the path helpers T5.2 describes; the
+  tools can't reject bad paths without them, so they were written here)
+- Test: once an agent uses these tools (Week 9), ask it to write `notes/hello.md` — the file appears in
+  `workspace/<projectId>/notes/`. Asking it to read `../../package.json` returns an "outside the project
+  workspace" error.
+- What & why: Three LangChain `tool()`s with Zod schemas: `write_file`, `read_file`, `append_file`. The
+  schema tells the model what arguments to send, and LangChain validates them. The tools are shared by
+  all projects; each call reads `projectId` from the run config (`configurable.projectId`). Every path
+  goes through `resolveSafe`, which resolves it inside `workspace/<projectId>/` and rejects anything
+  that ends up outside (e.g. `..`). Errors are returned as text so the agent can see them and retry.
