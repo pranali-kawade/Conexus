@@ -1,4 +1,5 @@
 import { isValidObjectId } from "mongoose";
+import type { AgentTree } from "@/lib/agentTree/schema";
 import { connectDB } from "@/lib/db";
 import Project from "@/models/Project";
 
@@ -63,6 +64,14 @@ export class ProjectService {
     if (!isValidObjectId(id)) return null;
     await connectDB();
     const project = await Project.findOneAndUpdate({ _id: id, userId }, { name }, { returnDocument: "after" }).lean();
+    return project ? toDTO(project) : null;
+  }
+
+  // Saves an AgentTree that the caller has already validated with the Zod schema.
+  async updateTree(id: string, userId: string, agentTree: AgentTree): Promise<ProjectDTO | null> {
+    if (!isValidObjectId(id)) return null;
+    await connectDB();
+    const project = await Project.findOneAndUpdate({ _id: id, userId }, { agentTree }, { returnDocument: "after" }).lean();
     return project ? toDTO(project) : null;
   }
 }

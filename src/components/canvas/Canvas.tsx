@@ -13,7 +13,7 @@ import {
   type Edge,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Loader2, PanelRightClose, PanelRightOpen, Save } from "lucide-react";
 import AgentNode from "@/components/canvas/nodes/AgentNode";
 import InputNode from "@/components/canvas/nodes/InputNode";
 import ModelNode from "@/components/canvas/nodes/ModelNode";
@@ -29,7 +29,9 @@ import {
 } from "@/components/canvas/types";
 import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
 import { Button } from "@/components/ui/button";
+import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import { isValidConnection } from "@/lib/agentTree/isValidConnection";
+import { treeFromCanvas } from "@/lib/agentTree/treeFromCanvas";
 
 // Maps each node `type` to the component that draws it. Defined outside the component so React Flow
 // doesn't see a "new" object on every render.
@@ -64,12 +66,13 @@ const initialEdges: Edge[] = [
 
 const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
-function CanvasEditor() {
+function CanvasEditor({ projectId }: { projectId: string }) {
   // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
   // (drag = position change, select, remove) to that state. Positions are saved to the DB in Week 8.
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initialNodes);
   const [edges, , onEdgesChange] = useEdgesState<Edge>(initialEdges);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
 
@@ -104,9 +107,26 @@ function CanvasEditor() {
     );
   }
 
+  async function save() {
+    setIsSaving(true);
+    try {
+      const tree = treeFromCanvas(nodes, edges);
+      await makeHttpRequest(`/api/projects/${projectId}/tree`, { method: "PUT", body: tree });
+      alert("Workflow saved");
+    } catch (error) {
+      alert((error as Error).message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center justify-end gap-2 border-b bg-background px-2">
+        <Button variant="destructive" size="sm" onClick={save} disabled={isSaving}>
+          {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+          Save
+        </Button>
         <Button
           variant="ghost"
           size="icon"
@@ -142,10 +162,10 @@ function CanvasEditor() {
 }
 
 // useReactFlow() only works inside a ReactFlowProvider, so the editor is wrapped in one.
-export default function Canvas() {
+export default function Canvas({ projectId }: { projectId: string }) {
   return (
     <ReactFlowProvider>
-      <CanvasEditor />
+      <CanvasEditor projectId={projectId} />
     </ReactFlowProvider>
   );
 }

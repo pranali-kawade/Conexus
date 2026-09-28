@@ -76,7 +76,7 @@ export default function Workspace({ projectId }: { projectId: string }) {
           onMouseDown={() => setIsDragging(true)}
         />
         <section className="min-w-0 flex-1 bg-muted/30">
-          <Canvas />
+          <Canvas projectId={projectId} />
         </section>
       </div>
     </div>

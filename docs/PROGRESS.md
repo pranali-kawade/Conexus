@@ -681,3 +681,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   current `position` (rounded to whole pixels) is saved, so layout changes persist. An agent without a
   model node gets the provider default. Nodes not connected to the tree are left out, and a `visited` set
   guards against loops.
+
+## T8.5 Save to MongoDB
+- Files: `src/app/api/projects/[projectId]/tree/route.ts`, `src/services/ProjectService.ts` (`updateTree`),
+  `src/components/canvas/Canvas.tsx`, `src/components/workspace/Workspace.tsx`
+- Test: click the red "Save" button — "Workflow saved"; the project document in MongoDB now has
+  `agentTree`. Sending a bad body (e.g. `{ "version": 2 }`) to the route returns 400 with Zod's
+  messages (e.g. which field is missing).
+- What & why: The Save button converts the canvas with `treeFromCanvas` and sends it with
+  `makeHttpRequest` (PUT). The route never trusts the body: it validates it with `agentTreeSchema` and, on
+  failure, returns 400 with `z.prettifyError` (readable lines like `✖ Invalid input → at root.tools`).
+  Only a valid tree reaches `ProjectService.updateTree`, which filters by `userId` like every other
+  method. The button shows a spinner and is disabled while saving. Messages use `alert` until T8.8
+  adds toasts.
