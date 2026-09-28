@@ -504,3 +504,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   `HTMLWebBaseLoader` (15 s timeout, 1 retry) and passes it to `ingestDocuments`, so it gets the same
   parent/child splitting and hash de-duplication as PDFs. That loader returns raw HTML, so a small
   `htmlToText` step removes scripts, styles and tags first; otherwise we'd embed markup instead of content.
+
+## T6.7 Dedupe by parentId
+- Files: `src/lib/rag/retrieve.ts`, `src/agent/tools/rag.ts`
+- Test: after uploading a PDF, ask the memory agent (Week 9) something from it — the console shows
+  `[tool] start search_memory`, one `[embed] cohere query` line, and the answer quotes the PDF.
+- What & why: `hybridRetrieve(projectId, query, k = 5)` runs the pipeline in order: vector search for
+  children → map to `parentId` → dedupe (several children of one parent often match together) → load
+  those parents from MongoDB in vector-rank order → merge with BM25 results, deduping by `parentId` again
+  → compress → top k. Vectors find meaning ("cost" ≈ "price"), BM25 finds exact words, so the merge catches
+  both. If Pinecone fails, BM25 still answers. The same pipeline is exposed to agents as the
+  `search_memory(query)` tool.

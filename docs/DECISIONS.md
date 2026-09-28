@@ -68,6 +68,13 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T6.6** The web loader is `HTMLWebBaseLoader` from `@langchain/community`. LangChain's other web loader
   (`CheerioWebBaseLoader`) needs `cheerio`, which isn't approved. `HTMLWebBaseLoader` returns raw HTML, so
   a ~15-line regex `htmlToText` turns it into plain text before splitting.
+- **T6.7** Vector search asks Pinecone for `2k` children (several usually share a parent), and at most
+  `2k` merged parents go into compression; the final result is the top `k`. This keeps the compression
+  prompt small while still following the task's order (compress, then top k).
+- **T6.7** RAG results are *not* added to every chat's system prompt automatically (T5.7's "later" layer).
+  That would spend a Cohere query embedding (and maybe a compression LLM call) on every message, even
+  "hello". Instead agents call the `search_memory` tool when they need it, which follows the
+  "LLM calls only on explicit user action" budget rule.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which
