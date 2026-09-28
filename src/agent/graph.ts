@@ -8,13 +8,13 @@ import {
   StateGraph,
   type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
-import { createAgent } from "langchain";
+import { createAgent, summarizationMiddleware } from "langchain";
 import { z } from "zod";
 import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
 import { searchMemoryTool } from "@/agent/tools/rag";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
-import { ANSWER_TAG, getLargeModel, getSmallModel } from "@/lib/llm/factory";
+import { ANSWER_TAG, getLargeModel, getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
 
 // Graph state shared by both agents:
 //   messages  – the conversation for this run (MessagesAnnotation merges new messages by id)
@@ -58,6 +58,16 @@ const transferToAgentBuilder = tool(async ({ task }) => `Transferring to the age
   returnDirect: true,
 });
 
+// LangChain's built-in summarization middleware: once a run reaches 15 messages (e.g. many tool calls), the
+// oldest ones are summarized by the small model into one message and the last 6 are kept as they are.
+function messageSummarization() {
+  return summarizationMiddleware({
+    model: getSmallModel(MAX_TOKENS.summary),
+    trigger: { messages: 15 },
+    keep: { messages: 6 },
+  });
+}
+
 // The memory context (Memory.md + today's log) is assembled by the chat route and passed in the run config.
 function memoryContext(config: LangGraphRunnableConfig): string {
   const context: unknown = config.configurable?.memoryContext;
@@ -70,7 +80,7 @@ async function memoryAgentNode(state: State, config: LangGraphRunnableConfig) {
     model: getSmallModel(undefined, [ANSWER_TAG]),
     tools: [searchMemoryTool, transferToAgentBuilder],
     systemPrompt: `${MEMORY_AGENT_PROMPT}\n\n${memoryContext(config)}`,
-    middleware: [toolMonitoringMiddleware],
+    middleware: [toolMonitoringMiddleware, messageSummarization()],
   });
   const result = await agent.invoke({ messages: state.messages }, config);
   return { messages: result.messages };
@@ -88,7 +98,7 @@ async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
     model: getLargeModel(undefined, [ANSWER_TAG]),
     tools: BUILDER_TOOLS,
     systemPrompt: `${AGENT_BUILDER_PROMPT}${note}\n\n${memoryContext(config)}`,
-    middleware: [toolMonitoringMiddleware],
+    middleware: [toolMonitoringMiddleware, messageSummarization()],
   });
   const userMessages = state.messages.filter((m) => HumanMessage.isInstance(m));
   const result = await agent.invoke({ messages: userMessages }, config);

@@ -797,3 +797,14 @@ One entry per task: files changed, how to test it, and what was built and why.
 - What & why: The T5.8 `toolMonitoringMiddleware` is passed in `middleware: [...]` to both `createAgent`
   calls. Middleware wraps every tool call of that agent, so neither the agents nor the tools needed any
   changes to get logging (and, in Week 10, live Socket.io events).
+
+## T9.6 Message summarization at 15
+- Files: `src/agent/graph.ts`
+- Test: give the builder a big job (many tool calls). Once its run passes 15 messages, the console shows an
+  extra `[llm]` line for the summary call and the run keeps going with a shorter history.
+- What & why: Every tool call adds two messages (the call and its result), so a long builder run grows
+  fast, and each new LLM call resends all of them. The installed LangChain has a built-in
+  `summarizationMiddleware`, so we use it (as the task asks): `trigger: { messages: 15 }` and
+  `keep: { messages: 6 }` summarize the oldest messages with the small model (max 512 tokens) into one
+  summary message and keep the last 6 word for word. It is added to both agents next to the monitoring
+  middleware. The summary model isn't tagged as an answer, so it never streams to the chat.
