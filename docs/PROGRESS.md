@@ -952,3 +952,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   the executor's tools now and from the registry after T11.8).
 
 **Week 10 complete.**
+
+## T11.1 Google scopes
+- Files: `src/lib/auth.ts`, `src/lib/google/client.ts`, `src/app/api/agents/execute/route.ts`,
+  `docs/SETUP.md` (section 1b), `docs/BLOCKERS.md`, `package.json` (googleapis, exa-js)
+- Test: after the Console steps in SETUP.md 1b, sign out and in — Google's consent screen now lists
+  "Send email on your behalf", "View and edit events" and "See, edit… your spreadsheets". Google tools
+  (T11.2–T11.4) then work.
+- What & why: The Google provider now asks for three extra scopes (Gmail send, Calendar events, Sheets) on
+  top of the defaults. `getGoogleClient(userId)` reads the user's Google `refreshToken` from Better Auth's
+  `account` collection (the adapter stores `userId` there as an ObjectId) and builds a `googleapis`
+  `OAuth2` client with it; googleapis swaps it for short-lived access tokens automatically. Tools know
+  the user from the run config (`configurable.userId`), which the Execution route now passes too. Scopes are
+  only granted at login, so users must sign in again after this change.

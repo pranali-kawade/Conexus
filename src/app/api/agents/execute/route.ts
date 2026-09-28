@@ -42,7 +42,7 @@ export const POST = withHeaderHandler(
       try {
         const chunks = await agent.stream(
           { messages },
-          { streamMode: "messages", recursionLimit: 25, configurable: { projectId, activeAgentId: tree.data.root.id } }
+          { streamMode: "messages", recursionLimit: 25, configurable: { projectId, userId: user.id, activeAgentId: tree.data.root.id } }
         );
         await forwardAnswerTokens(chunks, send);
       } finally {

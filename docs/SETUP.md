@@ -21,6 +21,21 @@ Manual steps we do ourselves (Claude Code cannot do these).
    GOOGLE_CLIENT_SECRET=...
    ```
 
+### 1b. Gmail, Calendar and Sheets access (T11.1)
+
+The agents send email, create calendar events and write to Google Sheets as the signed-in user.
+
+1. **APIs & Services → Library**: enable **Gmail API**, **Google Calendar API** and **Google Sheets API**.
+2. **OAuth consent screen → Scopes → Add or remove scopes**: add these three (on top of the basic ones):
+   - `https://www.googleapis.com/auth/gmail.send`
+   - `https://www.googleapis.com/auth/calendar.events`
+   - `https://www.googleapis.com/auth/spreadsheets`
+   These are "sensitive"/"restricted" scopes. In **Testing** mode that's fine for the test users you added;
+   Google shows an "unverified app" warning at login, click *Continue*.
+3. **Every user must sign out and sign in again** after this change. Only then does Google issue a refresh
+   token that includes the new scopes (Better Auth stores it in the `account` collection). Until then the
+   Google tools answer "Google access expired — ask the user to sign in again."
+
 ## 2. Environment variables
 
 All secrets live in `.env.local` (we create and fill it ourselves; the repo has no other env file).

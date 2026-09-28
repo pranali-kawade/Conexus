@@ -22,6 +22,13 @@ export const auth = betterAuth({
       // on every login, not only the first one.
       accessType: "offline",
       prompt: "consent",
+      // Extra Google APIs the agents use (added to the default openid/email/profile scopes).
+      // Changing this list means every user must sign out and sign in again (see docs/SETUP.md).
+      scope: [
+        "https://www.googleapis.com/auth/gmail.send",
+        "https://www.googleapis.com/auth/calendar.events",
+        "https://www.googleapis.com/auth/spreadsheets",
+      ],
     },
   },
 });
