@@ -22,3 +22,6 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   (`src/components/auth/GoogleSignInButton.tsx`) so the login page can stay a Server Component.
 - **T2.1** The private layout passes the user's `name` and `image` to the Navbar as props, so the avatar
   shows the Google picture without an extra client-side session request.
+- **T3.1** `src/store/index.ts` exports `makeStore()` (which calls `configureStore`) instead of a single
+  store object. This is Redux's recommended setup for the Next.js App Router: the server renders for many
+  users, so each browser gets its own store, created once in `StoreProvider` (T3.9).

@@ -168,3 +168,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   button now uses it. No retries or interceptors, on purpose.
 
 **Week 2 complete.**
+
+## T3.1 Redux store
+- Files: `src/store/index.ts`, `src/store/hooks.ts`, `package.json`
+- Test: `npx tsc --noEmit` passes; the store is used by the dashboard from T3.4.
+- What & why: Redux Toolkit holds app state that several components share (project list, chat). `makeStore()`
+  calls `configureStore`; `RootState` and `AppDispatch` are derived from it so they update automatically as
+  slices are added. `hooks.ts` makes typed versions of `useDispatch`/`useSelector` with React-Redux's
+  `withTypes()`, so components get autocomplete and type errors instead of `any`.
