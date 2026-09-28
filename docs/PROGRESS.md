@@ -740,3 +740,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   and throw away unsaved edits.
 
 **Week 8 complete.**
+
+## T9.1 StateGraph
+- Files: `src/agent/graph.ts`, `package.json` (`@langchain/langgraph`)
+- Test: used by the chat from T9.2 on ("hello" is answered by memoryAgent).
+- What & why: LangGraph models a multi-agent system as a graph: nodes are steps (here, whole agents)
+  and they share one state object. Our state is `{ messages, projectId, todos }`; `messages` uses
+  LangGraph's built-in messages reducer (new messages are appended or merged by id) and `todos` is
+  replaced on each update. Two nodes: `memoryAgent` (small model, only `search_memory`: fast and cheap for
+  everyday questions) and `agentBuilder` (large model, file tools: for designing workflows). Each node
+  builds a LangChain v1 `createAgent` (a ready-made tool-calling loop) and runs it on the current messages.
+  The memory context (Memory.md + today's log) arrives through the run config.
