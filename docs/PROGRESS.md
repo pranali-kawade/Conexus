@@ -820,3 +820,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   (`subagents/<slug>-<timestamp>.md`, unique per call) and reply with only `DONE: <filename>`. The builder's
   instructions say to read that file, so it pulls the content in only when (and as much as, thanks to
   `read_file`'s paging) it needs.
+
+## T9.8 Strip transfer tags
+- Files: `src/lib/sanitize.ts`, `src/agent/graph.ts`
+- Test: "build me a weather agent" — the chat shows only the builder's reply; no "transfer_to_agent_builder",
+  "Transferring to the agent builder" or `<tool_call>` text appears in the chat or in the daily log.
+- What & why: The hand-off tool's result is never streamed (it isn't model output), but models sometimes
+  write routing text themselves. So: (1) `<tool_call>` joins `<think>`/`<transfer>` as a hidden tag,
+  which both `stripThinking` and the streaming filter (which shares the tag list) remove, even when split
+  across chunks; (2) `stripThinking` also drops whole lines that mention the transfer tool or "transferring
+  to the agent builder"; (3) memoryAgent's prompt tells it never to mention the transfer or tool names.

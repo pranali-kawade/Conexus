@@ -1,15 +1,20 @@
-// Hidden blocks the user must never see: a reasoning model's <think> thoughts and our <transfer> routing tags.
-const HIDDEN_TAGS = ["think", "transfer"];
+// Hidden blocks the user must never see: a reasoning model's <think> thoughts, our <transfer> routing tags,
+// and <tool_call> blocks that some open models print as text instead of making a real tool call.
+const HIDDEN_TAGS = ["think", "transfer", "tool_call"];
+
+// Lines about the internal hand-off between agents (e.g. "Transferring to the agent builder. Task: ...").
+const ROUTING_LINE = /^.*(transfer_to_agent_builder|transferring to the agent builder).*$/gim;
 
 // Removes every hidden block from a complete text. An unclosed <think> hides everything after it,
-// and stray closing tags (some models omit the opening <think>) are dropped.
+// and stray closing tags (some models omit the opening <think>) are dropped. Routing lines are removed too,
+// so no hand-off text reaches the user or the saved chat log.
 export function stripThinking(text: string): string {
   let result = text;
   for (const tag of HIDDEN_TAGS) {
     result = result.replace(new RegExp(`<${tag}>[\\s\\S]*?(</${tag}>|$)`, "g"), "");
     result = result.split(`</${tag}>`).join("");
   }
-  return result.trim();
+  return result.replace(ROUTING_LINE, "").replace(/\n{3,}/g, "\n\n").trim();
 }
 
 // How many characters at the end of `text` could be the start of `tag` (e.g. "<th" for "<think>").
