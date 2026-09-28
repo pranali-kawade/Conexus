@@ -2,6 +2,7 @@ import { HumanMessage, ToolMessage } from "@langchain/core/messages";
 import { tool, type StructuredToolInterface } from "@langchain/core/tools";
 import {
   Annotation,
+  Command,
   END,
   MessagesAnnotation,
   START,
@@ -85,7 +86,12 @@ async function memoryAgentNode(state: State, config: LangGraphRunnableConfig) {
     middleware: [toolMonitoringMiddleware, messageSummarization()],
   });
   const result = await agent.invoke({ messages: state.messages }, config);
-  return { messages: result.messages };
+
+  // Hand-off with a Command: if the last thing the agent did was call the transfer tool, go to
+  // agentBuilder; otherwise the run ends. `update` is applied to the state before moving on.
+  const last = result.messages[result.messages.length - 1];
+  const handedOff = ToolMessage.isInstance(last) && last.name === TRANSFER_TOOL;
+  return new Command({ goto: handedOff ? "agentBuilder" : END, update: { messages: result.messages } });
 }
 
 // agentBuilder: the larger model, a deep agent with file tools. It sees the user's messages plus the
@@ -108,18 +114,12 @@ async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
   return { messages: result.messages, todos: await readTodos(state.projectId) };
 }
 
-// After memoryAgent: go to agentBuilder if the last thing it did was the hand-off tool, else finish.
-function routeAfterMemoryAgent(state: State): "agentBuilder" | typeof END {
-  const last = state.messages[state.messages.length - 1];
-  return ToolMessage.isInstance(last) && last.name === TRANSFER_TOOL ? "agentBuilder" : END;
-}
-
+// memoryAgent routes itself with Command, so it has no outgoing edges; `ends` just lists where it may go.
 export function buildGraph() {
   return new StateGraph(GraphState)
-    .addNode("memoryAgent", memoryAgentNode)
+    .addNode("memoryAgent", memoryAgentNode, { ends: ["agentBuilder", END] })
     .addNode("agentBuilder", agentBuilderNode)
     .addEdge(START, "memoryAgent")
-    .addConditionalEdges("memoryAgent", routeAfterMemoryAgent, ["agentBuilder", END])
     .addEdge("agentBuilder", END)
     .compile();
 }

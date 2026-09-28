@@ -830,3 +830,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   which both `stripThinking` and the streaming filter (which shares the tag list) remove, even when split
   across chunks; (2) `stripThinking` also drops whole lines that mention the transfer tool or "transferring
   to the agent builder"; (3) memoryAgent's prompt tells it never to mention the transfer or tool names.
+
+## T9.9 Command routing
+- Files: `src/agent/graph.ts`
+- Test: same as T9.2 — "hello" ends after memoryAgent; "build me a weather agent" continues into
+  agentBuilder.
+- What & why: Instead of a separate conditional edge with its own router function, the memoryAgent node
+  now decides the next step itself and returns `new Command({ goto, update })`: `goto` is `"agentBuilder"`
+  when its last message is the transfer tool's result, otherwise `END`; `update` carries its new messages
+  into the state. The routing decision now sits where the information is, in one place. The node is
+  added with `{ ends: ["agentBuilder", END] }` so LangGraph knows the possible targets (used for
+  validation and graph drawing), and the graph needs no conditional edges.
+
+**Week 9 complete.**
