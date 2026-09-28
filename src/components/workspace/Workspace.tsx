@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Canvas from "@/components/canvas/Canvas";
 import ChatPanel from "@/components/chat/ChatPanel";
+import ExecutionChat from "@/components/execution/ExecutionChat";
 import ProjectNameInput from "@/components/workspace/ProjectNameInput";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import { useProjectSocket } from "@/hooks/useProjectSocket";
@@ -18,6 +19,13 @@ export default function Workspace({ projectId }: { projectId: string }) {
   const [isDragging, setIsDragging] = useState(false);
   // Live events (to-dos, running nodes) for this project.
   const socket = useProjectSocket(projectId);
+  const [tab, setTab] = useState<"editor" | "execution">("editor");
+  const [hasOpenedExecution, setHasOpenedExecution] = useState(false);
+
+  function openTab(next: "editor" | "execution") {
+    setTab(next);
+    if (next === "execution") setHasOpenedExecution(true);
+  }
 
   useEffect(() => {
     makeHttpRequest<{ project: ProjectDTO }>(`/api/projects/${projectId}`)
@@ -78,11 +86,32 @@ export default function Workspace({ projectId }: { projectId: string }) {
           className={`w-1 shrink-0 cursor-col-resize ${isDragging ? "bg-primary" : "bg-border hover:bg-primary/50"}`}
           onMouseDown={() => setIsDragging(true)}
         />
-        <section className="min-w-0 flex-1 bg-muted/30">
-          {project ? (
-            <Canvas projectId={project.id} agentTree={project.agentTree} />
-          ) : (
-            <p className="p-4 text-sm text-muted-foreground">Loading canvas...</p>
+        <section className="flex min-w-0 flex-1 flex-col bg-muted/30">
+          <div className="flex h-10 shrink-0 items-end gap-1 border-b bg-background px-2">
+            {(["editor", "execution"] as const).map((t) => (
+              <button
+                key={t}
+                className={`rounded-t-md px-3 py-1.5 text-sm ${tab === t ? "border border-b-0 bg-muted/30 font-medium" : "text-muted-foreground hover:text-foreground"}`}
+                onClick={() => openTab(t)}
+              >
+                {t === "editor" ? "Visual Editor" : "Execution"}
+              </button>
+            ))}
+          </div>
+
+          {/* Both tabs stay mounted once opened (hidden with CSS), so switching tabs keeps unsaved canvas
+              edits and a running execution. */}
+          <div className={tab === "editor" ? "min-h-0 flex-1" : "hidden"}>
+            {project ? (
+              <Canvas projectId={project.id} agentTree={project.agentTree} />
+            ) : (
+              <p className="p-4 text-sm text-muted-foreground">Loading canvas...</p>
+            )}
+          </div>
+          {hasOpenedExecution && (
+            <div className={tab === "execution" ? "min-h-0 flex-1" : "hidden"}>
+              <ExecutionChat projectId={projectId} isActive={tab === "execution"} />
+            </div>
           )}
         </section>
       </div>

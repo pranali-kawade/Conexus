@@ -94,6 +94,15 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   contain user data such as email arguments.
 - **T10.1** Extra events beyond the task list: `run-done` (so the UI can clear spinners, T10.6) and
   `tree-updated` (T10.7). Both are named in later tasks.
+- **T10.3** No task describes how a saved tree is *run*, but T10.3/T12.3/T12.9 need it. Simplest design
+  that fits the tree: every node becomes a LangChain `createAgent` (its model, instructions, tools), and its
+  children become tools named `ask_<child name>` that run the child and return its answer. Only the root's
+  tokens stream to the user. Children deeper than depth 2 are unreachable (same limit as T9.3). Unknown tool
+  names are skipped with a console warning (T12.6 rejects them at save time anyway).
+- **T10.3** The Execution chat is not saved to the daily memory log (it is the workflow talking, not the
+  Conexus assistant). The last 20 messages of the tab's conversation are sent with each run.
+- **T10.3** `src/lib/sse.ts` now holds the SSE response + token-forwarding code used by both
+  `/api/agents/stream` and `/api/agents/execute`, instead of copying ~40 lines into the second route.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

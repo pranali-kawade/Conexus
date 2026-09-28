@@ -87,7 +87,7 @@ export default function ChatPanel({ projectId, socket }: Props) {
     dispatch(setStreaming(true));
 
     try {
-      await startStream(projectId, message, (event) => {
+      await startStream("/api/agents/stream", { projectId, message }, (event) => {
         if (event.type === "token") queueRef.current += event.content;
         if (event.type === "error") queueRef.current += `\n\n**Error:** ${event.message}`;
       });

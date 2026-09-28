@@ -869,3 +869,19 @@ One entry per task: files changed, how to test it, and what was built and why.
   `todos` and a `setTodos` reducer. ChatPanel listens for `update-todos` and replaces the list with the
   event's payload (the builder always sends the full list, so there is nothing to merge), and removes the
   listener on unmount. `TodoList` reads `todos` from Redux and renders nothing when it's empty.
+
+## T10.3 Execution tab
+- Files: `src/components/execution/ExecutionChat.tsx`, `src/components/workspace/Workspace.tsx`,
+  `src/agent/executeTree.ts`, `src/app/api/agents/execute/route.ts`, `src/lib/sse.ts`,
+  `src/hooks/useChatStream.ts`, `src/app/api/agents/stream/route.ts`, `src/components/chat/ChatPanel.tsx`
+- Test: new project → Execution tab says "Save a workflow first". Build and save a tree (root agent with
+  `search_memory`) → Execution says "Running <root name>"; ask something and the root agent answers,
+  calling tools and asking its sub-agents (`ask_<name>` in the console) when needed.
+- What & why: The canvas area now has two tabs; both stay mounted once opened (hidden with CSS), so
+  switching tabs keeps canvas edits and a running execution. `ExecutionChat` reloads the saved tree
+  each time its tab opens and validates it with the Zod schema. Running a workflow needed a small
+  executor (no task names one): `executeTree.ts` turns each AgentTree node into a `createAgent` with that
+  node's model, instructions and tools, and wraps every child as an `ask_<child>` tool the parent can
+  call (down to depth 2). `POST /api/agents/execute` always loads the tree from MongoDB (never from the
+  request) and streams the root agent's answer. The SSE plumbing both chat routes share moved into
+  `src/lib/sse.ts` (`sseResponse`, `forwardAnswerTokens`), and `useChatStream` now takes the URL.
