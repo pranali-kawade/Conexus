@@ -14,7 +14,7 @@ import { emitToProject } from "@/lib/socket";
 const MAX_DEPTH = 2;
 
 // Tools a saved tree can use, by name.
-const AVAILABLE_TOOLS: Record<string, StructuredToolInterface> = {
+export const AVAILABLE_TOOLS: Record<string, StructuredToolInterface> = {
   search_memory: searchMemoryTool,
   write_file: writeFileTool,
   read_file: readFileTool,

@@ -939,3 +939,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   `parseAgentTreeText` then validates with the Zod schema. Instead of throwing, it returns an error string
   (bad JSON, or `z.prettifyError`'s list of exactly which field is wrong and where). The tool hands that
   text back to the agent, which is what lets it repair its own output.
+
+## T10.9 Prompt fixes for JSON
+- Files: `src/agent/builderPrompt.ts`, `src/agent/graph.ts`, `src/agent/executeTree.ts` (exports the tool list)
+- Test: "build me a weather agent" — the saved tree has `tools` and `children` as arrays everywhere and only
+  uses registered tool names; most runs save on the first `save_agent_tree` call.
+- What & why: The builder's instructions moved to their own file and now include one complete, valid
+  AgentTree (a weather manager with a web-searching worker), built as a typed `AgentTree` object, so the
+  example can't drift from the schema. Models copy an example's shape much more reliably than they follow
+  a description. Explicit rules cover the usual mistakes: `tools` is always an array, `children` is always
+  an array (even `[]`), and only the listed registered tool names may be used (the list is passed in, from
+  the executor's tools now and from the registry after T11.8).
+
+**Week 10 complete.**

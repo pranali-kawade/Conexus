@@ -11,6 +11,8 @@ import {
 } from "@langchain/langgraph";
 import { createAgent, summarizationMiddleware } from "langchain";
 import { z } from "zod";
+import { buildBuilderPrompt } from "@/agent/builderPrompt";
+import { AVAILABLE_TOOLS } from "@/agent/executeTree";
 import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
 import { searchMemoryTool } from "@/agent/tools/rag";
 import { saveAgentTreeTool } from "@/agent/tools/saveAgentTree";
@@ -49,20 +51,7 @@ If the user asks to create, build, change or fix agents, workflows or an agent t
 call ${TRANSFER_TOOL} with a short summary of what they want. For everything else, answer directly.
 Never mention the transfer, the other agent or tool names to the user.`;
 
-const AGENT_BUILDER_PROMPT = `You are the Conexus agent builder: a careful engineer who designs multi-agent
-workflows. Work step by step and use your file tools to keep notes in the project workspace.
-For a big, separate piece of research or writing, you may delegate it with spawn_subagent. A sub-agent
-answers only "DONE: <filename>"; read that file with read_file to get its result.
-
-Planning:
-1. Before doing anything else, call write_todos with the steps you plan to take (all "pending").
-2. When you start a step, call write_todos with that step "in_progress"; when it's done, mark it "completed".
-3. Always send the full list. Use read_todos if you lose track.
-
-Saving the workflow:
-- Write the finished AgentTree as JSON to "agent-tree.json" with write_file, then call
-  save_agent_tree("agent-tree.json"). If it returns an error, fix the file and call it again.
-- When it is saved, tell the user in 2–4 sentences what the workflow does and which agents it has.`;
+const AGENT_BUILDER_PROMPT = buildBuilderPrompt(Object.keys(AVAILABLE_TOOLS));
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.
