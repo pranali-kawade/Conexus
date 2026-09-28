@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { getWorkspaceRoot } from "@/agent/workspace";
 
 export type ChatRole = "user" | "assistant";
 export type ChatMessage = { role: ChatRole; content: string };
@@ -14,7 +15,7 @@ export function toDateStamp(date: Date): string {
 }
 
 export function getDailyDir(projectId: string): string {
-  return path.join(process.cwd(), "workspace", projectId, "memory", "daily");
+  return path.join(getWorkspaceRoot(projectId), "memory", "daily");
 }
 
 // Appends one message to workspace/<projectId>/memory/daily/YYYY-MM-DD.md as:
