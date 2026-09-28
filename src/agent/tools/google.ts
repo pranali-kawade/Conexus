@@ -1,6 +1,7 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { getUserId } from "@/lib/google/client";
+import { sendEmail } from "@/lib/google/gmail";
 import { insertRow, readRows } from "@/lib/google/sheets";
 
 const MAX_ROWS_RETURNED = 100;
@@ -9,6 +10,26 @@ const MAX_ROWS_RETURNED = 100;
 function errorText(error: unknown): string {
   return `Error: ${error instanceof Error ? error.message : String(error)}`;
 }
+
+export const sendEmailTool = tool(
+  async ({ to, subject, html }, config) => {
+    try {
+      const id = await sendEmail(getUserId(config), to, subject, html);
+      return `Email sent to ${to} (message id ${id}).`;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "send_email",
+    description: "Send an email from the user's Gmail account. The body is HTML.",
+    schema: z.object({
+      to: z.email().describe("Recipient email address"),
+      subject: z.string().max(200).describe("Subject line"),
+      html: z.string().describe("Email body as simple HTML, e.g. <p>Hello</p>"),
+    }),
+  }
+);
 
 export const sheetInsertRowTool = tool(
   async ({ spreadsheetId, sheetName, values }, config) => {

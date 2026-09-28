@@ -977,3 +977,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   if typed by a person. Sheet names are quoted in the A1 range so names with spaces work. They are
   wrapped as the `sheet_insert_row` / `sheet_read_rows` tools with Zod schemas whose descriptions explain
   where to find the spreadsheet id. Reads are capped at 100 rows, and each call logs one `[google]` line.
+
+## T11.3 Gmail send
+- Files: `src/lib/google/gmail.ts`, `src/agent/tools/google.ts`
+- Test: a workflow agent with `send_email` — "email me@example.com a hello" → the mail arrives from your
+  Gmail account, and your Gmail "Sent" folder shows it.
+- What & why: Gmail's API takes a complete email in RFC 2822 format (the format mail servers use): header
+  lines (`To`, `Subject`, `MIME-Version`, `Content-Type: text/html`), a blank line, then the HTML body,
+  with `\r\n` line endings. The subject is RFC 2047-encoded so emoji or Hindi text survive. The whole message
+  is base64url-encoded (base64 with URL-safe characters, as Gmail requires) and sent with
+  `gmail.users.messages.send({ userId: "me" })`. Safety: the tool's Zod schema only accepts a valid email
+  address for `to`, and newlines are removed from the subject so nobody can inject extra headers such as
+  `Bcc:`. No inbox reading or drafts, as the task says.
