@@ -441,3 +441,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   LLM calls.
 
 **Week 5 complete.**
+
+## T6.1 Pinecone + Cohere
+- Files: `src/lib/vector/pinecone.ts`, `docs/SETUP.md` (env names), `package.json`
+- Test: used by ingestion and retrieval (T6.2, T6.7). After uploading a PDF (T6.9), the Pinecone console
+  shows vectors in a namespace named after the project id.
+- What & why: `getVectorStore(projectId)` returns LangChain's `PineconeStore` over our one existing index,
+  with `namespace = projectId` so projects never see each other's data. Vectors come from
+  `CohereEmbeddings` with the model always passed explicitly (`embed-english-v3.0`, 1024 dimensions —
+  the index was created with that size, so a different model wouldn't fit). LangChain's Cohere class
+  sends `input_type: search_document` when embedding documents and `search_query` when embedding a
+  question, which Cohere v3 needs for good results. We never create indexes from code.

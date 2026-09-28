@@ -48,6 +48,12 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T5.9** After summarizing, the older entries are removed from today's `.md` file, so the chat panel
   (which reads the daily files) no longer shows them after a reload; their content lives on as the
   summary in `Memory.md`. The newest 6 entries are always kept word for word.
+- **T6.1** Installed `@langchain/cohere`, `@langchain/pinecone`, `@pinecone-database/pinecone` (approved)
+  and `@langchain/textsplitters`. The last one isn't named in the approved list, but T6.2 requires
+  `RecursiveCharacterTextSplitter`, which LangChain v1 moved into that package (it is no longer in
+  `langchain` itself).
+- **T6.1** `CohereEmbeddings` uses `batchSize: 96` (Cohere's per-request maximum) so an ingest of up to
+  96 child chunks is one API call.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which
