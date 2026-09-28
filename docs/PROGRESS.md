@@ -37,3 +37,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   The private layout renders it above every private page, so the dashboard and workflow pages share it
   without repeating code. The login page is a plain server component with a shadcn Card. Neither button
   does anything yet; Google sign-in and sign-out are wired up in T2.1.
+
+## T1.5 Workspace wrapper (server vs client)
+- Files: `src/components/workspace/Workspace.tsx`, `src/app/(private)/workflows/[projectId]/page.tsx`
+- Test: open `/workflows/abc` — two empty panels: "Chat" on the left, "Canvas for abc" on the right.
+- What & why: The page stays a Server Component: it only awaits `params` and passes `projectId` down.
+  `Workspace` is marked `'use client'` because it will need browser features (state, mouse events for
+  resizing, the chat stream). Keeping the boundary at the Workspace means the page itself ships no
+  JavaScript, and only the interactive part runs in the browser.
