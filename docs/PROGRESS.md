@@ -397,3 +397,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   come back as `file:line: text`, 1-based line numbers like real grep. It stops at 50 matches. It's plain
   Node rather than running the `grep` command, so there is no shell, no command injection risk, and it
   works the same on every OS. An invalid regex returns a clear error message.
+
+## T5.6 read_file offset/limit
+- Files: `src/agent/tools/fs/index.ts`
+- Test: write a 500-line file, ask the agent to read it — the first result ends with `[lines 0-200 of 500]`
+  and the agent can call again with `offset: 200` to continue.
+- What & why: Reading a huge file in one go would fill the model's context window and cost many tokens.
+  `read_file` now takes optional `offset` (first line, default 0) and `limit` (default 200, max 1000),
+  returns only those lines, and ends with a note like `[lines 0-200 of 1340]` so the agent knows there is
+  more and where to continue. The defaults live in the Zod schema, so the model can simply leave them out.

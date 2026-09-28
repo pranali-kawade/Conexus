@@ -47,19 +47,25 @@ export const writeFileTool = tool(
 );
 
 export const readFileTool = tool(
-  async ({ path: relPath }, config) => {
+  async ({ path: relPath, offset, limit }, config) => {
     try {
       const file = resolveSafe(getProjectId(config), relPath);
-      return await fs.readFile(file, "utf8");
+      const lines = (await fs.readFile(file, "utf8")).split("\n");
+      const end = Math.min(offset + limit, lines.length);
+      // The note tells the agent which part it saw, so it can ask for the next part of a long file.
+      return `${lines.slice(offset, end).join("\n")}\n[lines ${offset}-${end} of ${lines.length}]`;
     } catch (error) {
       return errorText(error);
     }
   },
   {
     name: "read_file",
-    description: "Read a text file from the project workspace. Paths are relative to the workspace.",
+    description:
+      "Read a text file from the project workspace (200 lines at a time by default; use offset to read further).",
     schema: z.object({
       path: z.string().describe("Relative file path, e.g. notes/plan.md"),
+      offset: z.number().int().min(0).default(0).describe("First line to read (0-based)"),
+      limit: z.number().int().min(1).max(1000).default(200).describe("How many lines to read"),
     }),
   }
 );
