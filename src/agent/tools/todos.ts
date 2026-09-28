@@ -2,6 +2,7 @@ import { promises as fs } from "fs";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { getProjectId, resolveSafe } from "@/agent/workspace";
+import { emitToProject } from "@/lib/socket";
 
 const todoSchema = z.object({
   id: z.string(),
@@ -29,6 +30,7 @@ export const writeTodosTool = tool(
       const projectId = getProjectId(config);
       await fs.mkdir(resolveSafe(projectId, "."), { recursive: true });
       await fs.writeFile(resolveSafe(projectId, TODOS_FILE), JSON.stringify(todos, null, 2), "utf8");
+      emitToProject(projectId, "update-todos", { todos });
       const done = todos.filter((t) => t.status === "completed").length;
       return `Saved ${todos.length} todos (${done} completed).`;
     } catch (error) {

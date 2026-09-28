@@ -843,3 +843,18 @@ One entry per task: files changed, how to test it, and what was built and why.
   validation and graph drawing), and the graph needs no conditional edges.
 
 **Week 9 complete.**
+
+## T10.1 Socket.io server
+- Files: `server.ts`, `package.json` (`dev`/`start` scripts, socket.io), `src/lib/socket.ts`,
+  `src/agent/middleware/toolMonitoring.ts`, `src/agent/tools/todos.ts`
+- Test: `npm run dev` prints `> Conexus ready on http://localhost:3000 (dev, Socket.io on)`. In the browser
+  (after T10.2) the Network tab shows a `socket.io` websocket; tool calls produce `tool-start`/`tool-end`
+  frames in it.
+- What & why: Server-Sent Events only go one way per request; the canvas and to-do list need pushes from
+  any running agent, so we use Socket.io. `server.ts` is Next's documented custom-server setup (create the
+  Next app, pass every HTTP request to its handler) with a Socket.io server on the same port. Node 26 runs
+  the `.ts` file directly (built-in type stripping), so no extra tool is needed. Browsers `join` room
+  `project:<id>`; the server first calls our own `/api/projects/<id>` with the socket's cookies, so only
+  the project's owner can listen. API code can't import `server.ts`, so the `io` instance is shared through
+  `globalThis`, and `emitToProject(projectId, event, data)` sends typed events: `tool-start`/`tool-end`
+  from the T5.8 middleware, `update-todos` from `write_todos`, and `node-active` (used from T10.3).

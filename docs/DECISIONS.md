@@ -86,6 +86,14 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T8.2** Besides the task's type rules and the cycle check, `isValidConnection` enforces the three rules
   that make the canvas convertible back into a tree (T8.4): one parent per node, one model per agent, one
   root agent under the input. SubAgent → SubAgent is rejected, as the task lists only Agent → SubAgent.
+- **T10.1** `server.ts` runs with plain `node server.ts`: Node 26 strips TypeScript types itself, so no
+  `tsx`/`ts-node` package is needed. The `start` script uses `NODE_ENV=production node server.ts`, which works
+  in macOS/Linux shells; on Windows `cmd` set `NODE_ENV` separately.
+- **T10.1** Socket rooms are protected: `join` is only accepted if `GET /api/projects/<id>` succeeds with the
+  socket's own cookies (same session + ownership check as the rest of the API), because tool events can
+  contain user data such as email arguments.
+- **T10.1** Extra events beyond the task list: `run-done` (so the UI can clear spinners, T10.6) and
+  `tree-updated` (T10.7). Both are named in later tasks.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which
