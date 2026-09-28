@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { Loader2, Paperclip, Send } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { toast } from "react-toastify";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Todo } from "@/agent/tools/todos";
 import TodoList from "@/components/chat/TodoList";
+import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import { useChatStream } from "@/hooks/useChatStream";
 import type { ProjectSocket } from "@/hooks/useProjectSocket";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -30,6 +32,28 @@ export default function ChatPanel({ projectId, socket }: Props) {
   // Streamed text waiting to be "typed" into the chat.
   const queueRef = useRef("");
   const bottomRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+
+  // Paperclip: upload a PDF to /api/rag/upload (T6.9) so chat_pdf and search_memory can use it.
+  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // let the same file be chosen again later
+    if (!file) return;
+
+    const form = new FormData();
+    form.append("projectId", projectId);
+    form.append("file", file);
+    setIsUploading(true);
+    try {
+      const { chunks } = await makeHttpRequest<{ chunks: number }>("/api/rag/upload", { method: "POST", body: form });
+      toast.success(chunks > 0 ? `${file.name} added (${chunks} chunks)` : `${file.name} was already uploaded`);
+    } catch (error) {
+      toast.error((error as Error).message);
+    } finally {
+      setIsUploading(false);
+    }
+  }
 
   // Load this project's saved conversation (reading files only, no LLM call).
   useEffect(() => {
@@ -125,6 +149,18 @@ export default function ChatPanel({ projectId, socket }: Props) {
       </div>
 
       <form className="flex gap-2 border-t p-3" onSubmit={handleSubmit}>
+        <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={handleFile} />
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label="Upload a PDF"
+          title="Upload a PDF (max 10 MB)"
+          disabled={isUploading}
+          onClick={() => fileInputRef.current?.click()}
+        >
+          {isUploading ? <Loader2 className="animate-spin" /> : <Paperclip />}
+        </Button>
         <Input
           placeholder="Describe what you need..."
           value={input}

@@ -1011,3 +1011,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   "fetch page" call). `numResults` defaults to 3 and the schema caps it at 5, per our budget rules: every
   result is text the model has to read, so more results cost more tokens. The Exa client is created once
   and reused. Results are formatted as a numbered list the model can cite.
+
+## T11.6 PDF tool for agents
+- Files: `src/agent/tools/rag.ts` (`chat_pdf`), `src/lib/rag/retrieve.ts`, `src/lib/rag/bm25.ts`,
+  `src/helpers/makeHttpRequest.ts`, `src/components/chat/ChatPanel.tsx`
+- Test: T12.3 — click the paperclip left of the chat input, pick a PDF → toast "file.pdf added (N chunks)".
+  In the Execution tab, a workflow agent with `chat_pdf` answers a question from that PDF and names the file.
+- What & why: `chat_pdf(question)` is `hybridRetrieve` (T6.7) restricted to uploaded PDFs: an `onlyPdfs`
+  flag keeps only sources ending in `.pdf` in the vector results (asking Pinecone for more candidates to
+  make up for the filtering), and BM25 loads only PDF parents from MongoDB. Archived chat summaries and web
+  pages don't mix into PDF answers. The paperclip is a hidden `<input type="file">` opened by an icon
+  button; the file goes to `POST /api/rag/upload` as `FormData`. `makeHttpRequest` now passes `FormData`
+  through unchanged (the browser sets the multipart header), so the upload still uses the shared helper.

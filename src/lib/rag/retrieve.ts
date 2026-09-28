@@ -12,13 +12,18 @@ import ParentChunk from "@/models/ParentChunk";
 //   4. merge with BM25 keyword results over the parents (dedupe again)
 //   5. compress (one small-model call, only when more than 3 docs)
 //   6. return the top k
-export async function hybridRetrieve(projectId: string, query: string, k = 5): Promise<Document[]> {
+// With onlyPdfs, only chunks from uploaded PDFs (source ends in ".pdf") are considered (used by chat_pdf).
+export async function hybridRetrieve(projectId: string, query: string, k = 5, onlyPdfs = false): Promise<Document[]> {
   await connectDB();
+  const isWanted = (source: unknown) => !onlyPdfs || String(source).toLowerCase().endsWith(".pdf");
 
-  // 1–3. Ask for extra children, since several usually point at the same parent.
+  // 1–3. Ask for extra children, since several usually point at the same parent (and more when some
+  // results will be filtered out).
   let children: Document[] = [];
   try {
-    children = await getVectorStore(projectId).similaritySearch(query, k * 2);
+    children = (await getVectorStore(projectId).similaritySearch(query, onlyPdfs ? k * 4 : k * 2)).filter((c) =>
+      isWanted(c.metadata.source)
+    );
   } catch (error) {
     // Keyword search can still answer, so a vector-store problem shouldn't fail the whole search.
     console.error("[rag] vector search failed, using BM25 only:", error);
@@ -36,7 +41,7 @@ export async function hybridRetrieve(projectId: string, query: string, k = 5): P
   }
 
   // 4. Merge with BM25, skipping parents we already have.
-  const keywordDocs = await bm25Search(projectId, query, k);
+  const keywordDocs = await bm25Search(projectId, query, k, onlyPdfs);
   const merged: Document[] = [...vectorDocs];
   const seen = new Set(vectorDocs.map((d) => d.metadata.parentId));
   for (const doc of keywordDocs) {
