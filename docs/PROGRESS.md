@@ -290,3 +290,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   the route also adds it to a `fullText` string. When the stream ends, `fullText` is the complete answer,
   which is what gets logged. The same buffer is what the think-tag filter (T4.5) works on, so hidden
   reasoning is removed before logging too.
+
+## T4.5 Strip `<think>` and transfer tags
+- Files: `src/lib/sanitize.ts`, `src/app/api/agents/stream/route.ts`
+- Test: set `LLM_SMALL_MODEL` to a reasoning model (one that writes `<think>...</think>`), ask a question —
+  the chat shows only the answer, and the daily log has no `<think>` text either.
+- What & why: `stripThinking(text)` removes `<think>...</think>` and `<transfer>...</transfer>` blocks from
+  a finished text (used before logging). While streaming, a tag can arrive in pieces (`"<thi"` then
+  `"nk>"`), so `createStreamFilter()` keeps a small tail buffer: if the end of the text could be the start
+  of a tag, it waits for the next chunk before sending it. While inside an open `<think>`, nothing is sent.
+  `flush()` releases held-back text at the end. The optional "thinking" events were not built (the UI has
+  no "Thought process" panel).

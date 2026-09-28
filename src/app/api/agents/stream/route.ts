@@ -4,6 +4,7 @@ import { withAuth } from "@/lib/api/withAuth";
 import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { appendMessage } from "@/lib/chatHistory";
 import { getSmallModel } from "@/lib/llm/factory";
+import { createStreamFilter, stripThinking } from "@/lib/sanitize";
 import { ProjectService } from "@/services/ProjectService";
 
 // Events sent to the browser, one per `data: <json>\n\n` line.
@@ -43,6 +44,8 @@ export const POST = withHeaderHandler(
 
         // Backend buffer: the whole assistant answer, collected chunk by chunk, so we can log it at the end.
         let fullText = "";
+        // Hides <think>/<transfer> blocks from the tokens we forward, even when a tag is split across chunks.
+        const filter = createStreamFilter();
 
         try {
           const chunks = await model.stream(message);
@@ -50,12 +53,16 @@ export const POST = withHeaderHandler(
           for await (const chunk of chunks) {
             if (chunk.text) {
               fullText += chunk.text;
-              send({ type: "token", content: chunk.text });
+              const visible = filter.push(chunk.text);
+              if (visible) send({ type: "token", content: visible });
             }
             if (chunk.usage_metadata) tokensUsed = chunk.usage_metadata.total_tokens;
           }
+          const rest = filter.flush();
+          if (rest) send({ type: "token", content: rest });
+
           console.log(`[llm] chat stream model=${process.env.LLM_SMALL_MODEL} tokens=${tokensUsed ?? "n/a"}`);
-          await appendMessage(projectId, "assistant", fullText);
+          await appendMessage(projectId, "assistant", stripThinking(fullText));
           send({ type: "done" });
         } catch (error) {
           console.error("[llm] chat stream failed:", error);
