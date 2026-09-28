@@ -965,3 +965,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   `OAuth2` client with it; googleapis swaps it for short-lived access tokens automatically. Tools know
   the user from the run config (`configurable.userId`), which the Execution route now passes too. Scopes are
   only granted at login, so users must sign in again after this change.
+
+## T11.2 GoogleSheetService
+- Files: `src/lib/google/sheets.ts`, `src/agent/tools/google.ts`
+- Test: T12.5 — save a workflow whose agent has `sheet_insert_row`, give it a real spreadsheet id, ask it to
+  log a row; the row appears in the sheet. `sheet_read_rows` with `Sheet1!A1:C10` returns the rows as
+  `a | b | c` lines.
+- What & why: The Sheets "service" is two plain functions, one API call each: `insertRow(spreadsheetId,
+  sheetName, values[])` uses `values.append` (Google finds the first empty row itself), and
+  `readRows(spreadsheetId, range)` uses `values.get`. `USER_ENTERED` makes Google parse numbers and dates as
+  if typed by a person. Sheet names are quoted in the A1 range so names with spaces work. They are
+  wrapped as the `sheet_insert_row` / `sheet_read_rows` tools with Zod schemas whose descriptions explain
+  where to find the spreadsheet id. Reads are capped at 100 rows, and each call logs one `[google]` line.

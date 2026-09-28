@@ -1,0 +1,52 @@
+import { tool } from "@langchain/core/tools";
+import { z } from "zod";
+import { getUserId } from "@/lib/google/client";
+import { insertRow, readRows } from "@/lib/google/sheets";
+
+const MAX_ROWS_RETURNED = 100;
+
+// Tool errors are returned as text (not thrown) so the agent can read them and react.
+function errorText(error: unknown): string {
+  return `Error: ${error instanceof Error ? error.message : String(error)}`;
+}
+
+export const sheetInsertRowTool = tool(
+  async ({ spreadsheetId, sheetName, values }, config) => {
+    try {
+      const range = await insertRow(getUserId(config), spreadsheetId, sheetName, values);
+      return `Added a row to ${sheetName} (${range}).`;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "sheet_insert_row",
+    description: "Append one row to a Google Sheet (after the last row with data).",
+    schema: z.object({
+      spreadsheetId: z.string().describe("The id in the sheet's URL: docs.google.com/spreadsheets/d/<id>/edit"),
+      sheetName: z.string().describe("Tab name, e.g. Sheet1"),
+      values: z.array(z.string()).describe("Cell values from left to right, e.g. [\"2026-09-28\", \"Invoice 12\", \"450\"]"),
+    }),
+  }
+);
+
+export const sheetReadRowsTool = tool(
+  async ({ spreadsheetId, range }, config) => {
+    try {
+      const rows = await readRows(getUserId(config), spreadsheetId, range);
+      if (rows.length === 0) return "The range is empty.";
+      const shown = rows.slice(0, MAX_ROWS_RETURNED).map((row) => row.join(" | ")).join("\n");
+      return rows.length > MAX_ROWS_RETURNED ? `${shown}\n[showing ${MAX_ROWS_RETURNED} of ${rows.length} rows]` : shown;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "sheet_read_rows",
+    description: "Read rows from a Google Sheet. Returns one line per row, cells separated by |.",
+    schema: z.object({
+      spreadsheetId: z.string().describe("The id in the sheet's URL: docs.google.com/spreadsheets/d/<id>/edit"),
+      range: z.string().describe("A1 range, e.g. Sheet1!A1:D50"),
+    }),
+  }
+);
