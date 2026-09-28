@@ -494,3 +494,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   call and asks for only the relevant sentences under `### <number>` headings; we split the reply back
   per document and drop the empty ones. It is skipped entirely for 3 or fewer docs (not worth the call).
   If the call fails or the model ignores the format, the original documents are used.
+
+## T6.6 WebBaseLoader
+- Files: `src/lib/rag/ingest.ts` (`ingestUrl`, `htmlToText`)
+- Test: `ingestUrl` is a library function (nothing in the UI calls it yet). Once an agent or route calls
+  it with a page URL, Pinecone gets that page's chunks with `source` = the URL, and a second call with the
+  same unchanged page embeds nothing.
+- What & why: `ingestUrl(projectId, url)` accepts only http/https URLs, loads the page with LangChain's
+  `HTMLWebBaseLoader` (15 s timeout, 1 retry) and passes it to `ingestDocuments`, so it gets the same
+  parent/child splitting and hash de-duplication as PDFs. That loader returns raw HTML, so a small
+  `htmlToText` step removes scripts, styles and tags first; otherwise we'd embed markup instead of content.

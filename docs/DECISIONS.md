@@ -65,6 +65,9 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   integration. npm also marks `@langchain/community@1.1.29` as deprecated (LangChain is moving community
   integrations to a new repo); it is on our approved list and still works, and we only use its BM25
   retriever and document loaders.
+- **T6.6** The web loader is `HTMLWebBaseLoader` from `@langchain/community`. LangChain's other web loader
+  (`CheerioWebBaseLoader`) needs `cheerio`, which isn't approved. `HTMLWebBaseLoader` returns raw HTML, so
+  a ~15-line regex `htmlToText` turns it into plain text before splitting.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

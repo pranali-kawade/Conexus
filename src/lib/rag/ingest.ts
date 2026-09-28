@@ -1,4 +1,5 @@
 import { createHash, randomUUID } from "crypto";
+import { HTMLWebBaseLoader } from "@langchain/community/document_loaders/web/html";
 import { Document } from "@langchain/core/documents";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
 import { connectDB } from "@/lib/db";
@@ -61,4 +62,44 @@ export async function ingestDocuments(projectId: string, docs: Document[]): Prom
 
   await ParentChunk.insertMany(newParents);
   return children.length;
+}
+
+// The web loader returns raw HTML. This keeps only the readable text: scripts/styles removed,
+// block tags turned into line breaks, other tags dropped, common entities decoded.
+function htmlToText(html: string): string {
+  return html
+    .replace(/<(script|style|noscript|svg|head)[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<\/(p|div|li|h[1-6]|tr|section|article)>|<br\s*\/?>/gi, "\n")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&") // last, so "&amp;lt;" becomes "&lt;" and not "<"
+    .replace(/[ \t]+/g, " ")
+    .replace(/\n\s*\n+/g, "\n\n")
+    .trim();
+}
+
+// Loads a web page with LangChain's web loader and ingests its text. Returns the embedded chunk count.
+export async function ingestUrl(projectId: string, url: string): Promise<number> {
+  const parsed = new URL(url);
+  if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+    throw new Error("Only http and https URLs can be ingested");
+  }
+
+  let pages: Document[];
+  try {
+    pages = await new HTMLWebBaseLoader(parsed.toString(), { timeout: 15000, maxRetries: 1 }).load();
+  } catch (error) {
+    throw new Error(`Could not load ${url}: ${(error as Error).message}`);
+  }
+
+  const docs = pages
+    .map((page) => new Document({ pageContent: htmlToText(page.pageContent), metadata: { source: url } }))
+    .filter((doc) => doc.pageContent.length > 0);
+  if (docs.length === 0) throw new Error(`No readable text found at ${url}`);
+
+  return ingestDocuments(projectId, docs);
 }
