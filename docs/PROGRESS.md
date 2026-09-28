@@ -989,3 +989,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   `gmail.users.messages.send({ userId: "me" })`. Safety: the tool's Zod schema only accepts a valid email
   address for `to`, and newlines are removed from the subject so nobody can inject extra headers such as
   `Bcc:`. No inbox reading or drafts, as the task says.
+
+## T11.4 CalendarService
+- Files: `src/lib/google/calendar.ts`, `src/agent/tools/google.ts`, `src/agent/executeTree.ts`
+- Test: a workflow agent with `create_event` — "book a 30-minute call tomorrow at 3pm with a@b.com" → the
+  event appears in your Google Calendar and a@b.com gets an invitation. A tool call with `"3pm tomorrow"` as
+  the time is rejected by the schema, and the agent retries with an ISO time.
+- What & why: `createEvent(summary, startISO, endISO, attendees?)` inserts into the user's `primary`
+  calendar with one `events.insert` call; with attendees, `sendUpdates: "all"` makes Google email them
+  invitations. The Zod schema only accepts ISO 8601 date-times *with* a timezone offset
+  (`z.iso.datetime({ offset: true })`), checks that the end is after the start, and the description says so
+  with an example, so the model gets a precise error it can correct. Workflow agents now also get the
+  current date and time in their system prompt, which they need to turn "tomorrow at 3pm" into an ISO time.

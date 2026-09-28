@@ -77,7 +77,8 @@ function buildAgent(node: AgentNode, depth: number, isRoot: boolean) {
   return createAgent({
     model: getModel(node.model.provider, node.model.name || undefined, MAX_TOKENS.chat, isRoot ? [ANSWER_TAG] : []),
     tools,
-    systemPrompt: node.instructions || `You are ${node.name}. ${node.description}`,
+    // The current date/time lets agents turn "tomorrow at 3pm" into the ISO times create_event needs.
+    systemPrompt: `${node.instructions || `You are ${node.name}. ${node.description}`}\n\nCurrent date and time: ${new Date().toString()}`,
     middleware: [toolMonitoringMiddleware],
   });
 }

@@ -1,5 +1,6 @@
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
+import { createEvent } from "@/lib/google/calendar";
 import { getUserId } from "@/lib/google/client";
 import { sendEmail } from "@/lib/google/gmail";
 import { insertRow, readRows } from "@/lib/google/sheets";
@@ -28,6 +29,31 @@ export const sendEmailTool = tool(
       subject: z.string().max(200).describe("Subject line"),
       html: z.string().describe("Email body as simple HTML, e.g. <p>Hello</p>"),
     }),
+  }
+);
+
+export const createEventTool = tool(
+  async ({ summary, startISO, endISO, attendees }, config) => {
+    try {
+      const link = await createEvent(getUserId(config), summary, startISO, endISO, attendees);
+      return `Created "${summary}" from ${startISO} to ${endISO}. ${link}`;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "create_event",
+    description:
+      "Create an event in the user's Google Calendar. startISO and endISO MUST be ISO 8601 date-times with a " +
+      "timezone offset, e.g. 2026-10-02T15:00:00+05:30. Attendees receive an invitation.",
+    schema: z
+      .object({
+        summary: z.string().describe("Event title"),
+        startISO: z.iso.datetime({ offset: true }).describe("Start, ISO 8601, e.g. 2026-10-02T15:00:00+05:30"),
+        endISO: z.iso.datetime({ offset: true }).describe("End, ISO 8601, e.g. 2026-10-02T16:00:00+05:30"),
+        attendees: z.array(z.email()).optional().describe("Guest email addresses"),
+      })
+      .refine((e) => new Date(e.endISO) > new Date(e.startISO), { message: "endISO must be after startISO" }),
   }
 );
 
