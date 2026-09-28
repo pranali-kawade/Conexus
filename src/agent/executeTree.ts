@@ -42,7 +42,8 @@ function delegateTool(child: AgentNode, depth: number, toolName: string): Struct
       try {
         const result = await buildAgent(child, depth, false).invoke(
           { messages: [{ role: "user", content: task }] },
-          { ...config, recursionLimit: 25 }
+          // activeAgentId lets the tool middleware light up this child's tool nodes on the canvas.
+          { ...config, recursionLimit: 25, configurable: { ...config.configurable, activeAgentId: child.id } }
         );
         const last = result.messages[result.messages.length - 1];
         return stripThinking(last?.text ?? "") || `${child.name} finished without an answer.`;

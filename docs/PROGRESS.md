@@ -900,3 +900,17 @@ One entry per task: files changed, how to test it, and what was built and why.
 - What & why: Same approach as T4.9: an empty `bottomRef` div after the last message, and an effect that
   calls `scrollIntoView({ behavior: 'smooth' })` whenever the number of messages or the last message's text
   changes. The effect sits above the component's early returns so hooks always run in the same order.
+
+## T10.6 Spinner per running node
+- Files: `src/components/canvas/ActiveNodes.tsx`, `src/components/canvas/Canvas.tsx`, the Agent/SubAgent/Tool
+  node files, `src/agent/middleware/toolMonitoring.ts`, `src/agent/executeTree.ts`,
+  `src/app/api/agents/execute/route.ts`, `src/lib/socket.ts`, `src/components/workspace/Workspace.tsx`
+- Test: run a saved workflow from the Execution tab, then switch to Visual Editor: the root agent shows a
+  spinning badge, each tool node spins while its tool runs and stops when it finishes, a worker spins once
+  it's asked; all spinners disappear when the answer is complete.
+- What & why: The server emits `node-active` for the root at run start, for a child when its `ask_<child>`
+  tool runs, and (via the tool middleware, which now knows the current agent from the run config) for a
+  tool's canvas node; `tool-end` carries that node id, and `run-done` ends the run. The canvas keeps a
+  set of active ids in state: add on `node-active`, remove on `tool-end`, clear on `run-done`. Nodes read
+  it through a React context and show a `Loader2` badge. Using context instead of the nodes' `data` means
+  running a workflow never touches the saved tree or the unsaved-changes dot.

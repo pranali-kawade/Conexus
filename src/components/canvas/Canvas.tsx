@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   addEdge,
   Background,
@@ -19,6 +19,7 @@ import {
 import "@xyflow/react/dist/style.css";
 import { Loader2, PanelRightClose, PanelRightOpen, Save } from "lucide-react";
 import { toast } from "react-toastify";
+import { ActiveNodesContext } from "@/components/canvas/ActiveNodes";
 import AgentNode from "@/components/canvas/nodes/AgentNode";
 import InputNode from "@/components/canvas/nodes/InputNode";
 import ModelNode from "@/components/canvas/nodes/ModelNode";
@@ -30,6 +31,7 @@ import { applyDBNodes } from "@/components/canvas/utils/buildNodes";
 import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
 import { Button } from "@/components/ui/button";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
+import type { ProjectSocket } from "@/hooks/useProjectSocket";
 import { isValidConnection } from "@/lib/agentTree/isValidConnection";
 import { treeFromCanvas } from "@/lib/agentTree/treeFromCanvas";
 
@@ -45,9 +47,9 @@ const nodeTypes = {
 
 const newId = (prefix: string) => `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
 
-type Props = { projectId: string; agentTree: unknown };
+type Props = { projectId: string; agentTree: unknown; socket: ProjectSocket | null };
 
-function CanvasEditor({ projectId, agentTree }: Props) {
+function CanvasEditor({ projectId, agentTree, socket }: Props) {
   // Build the canvas from the saved tree once, on page load.
   const [initial] = useState(() => applyDBNodes(agentTree));
   // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
@@ -60,6 +62,31 @@ function CanvasEditor({ projectId, agentTree }: Props) {
   const [isDirty, setIsDirty] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
+  // Nodes running right now in the Execution tab (shown with a spinner badge).
+  const [activeIds, setActiveIds] = useState<ReadonlySet<string>>(new Set());
+
+  useEffect(() => {
+    if (!socket) return;
+    const onActive = ({ nodeId }: { nodeId: string }) => setActiveIds((ids) => new Set(ids).add(nodeId));
+    const onToolEnd = ({ nodeId }: { nodeId?: string }) => {
+      if (!nodeId) return;
+      setActiveIds((ids) => {
+        const next = new Set(ids);
+        next.delete(nodeId);
+        return next;
+      });
+    };
+    const onRunDone = () => setActiveIds(new Set());
+
+    socket.on("node-active", onActive);
+    socket.on("tool-end", onToolEnd);
+    socket.on("run-done", onRunDone);
+    return () => {
+      socket.off("node-active", onActive);
+      socket.off("tool-end", onToolEnd);
+      socket.off("run-done", onRunDone);
+    };
+  }, [socket]);
 
   // The agent/sub-agent currently selected on the canvas, shown in the right panel's settings form.
   const selectedAgent =
@@ -154,20 +181,22 @@ function CanvasEditor({ projectId, agentTree }: Props) {
 
       <div className="flex min-h-0 flex-1">
         <div ref={flowRef} className="min-w-0 flex-1">
-          <ReactFlow
-            nodes={nodes}
-            edges={edges}
-            onNodesChange={handleNodesChange}
-            onEdgesChange={handleEdgesChange}
-            onConnect={handleConnect}
-            isValidConnection={(connection) => isValidConnection(connection, nodes, edges)}
-            nodeTypes={nodeTypes}
-            fitView
-          >
-            <Background />
-            <Controls />
-            <MiniMap />
-          </ReactFlow>
+          <ActiveNodesContext.Provider value={activeIds}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={handleNodesChange}
+              onEdgesChange={handleEdgesChange}
+              onConnect={handleConnect}
+              isValidConnection={(connection) => isValidConnection(connection, nodes, edges)}
+              nodeTypes={nodeTypes}
+              fitView
+            >
+              <Background />
+              <Controls />
+              <MiniMap />
+            </ReactFlow>
+          </ActiveNodesContext.Provider>
         </div>
         {isPanelOpen && (
           <RightPanel selected={selectedAgent} onAddAgent={addAgent} onAddTool={addTool} onUpdateAgent={updateAgent} />
@@ -178,10 +207,10 @@ function CanvasEditor({ projectId, agentTree }: Props) {
 }
 
 // useReactFlow() only works inside a ReactFlowProvider, so the editor is wrapped in one.
-export default function Canvas({ projectId, agentTree }: Props) {
+export default function Canvas({ projectId, agentTree, socket }: Props) {
   return (
     <ReactFlowProvider>
-      <CanvasEditor projectId={projectId} agentTree={agentTree} />
+      <CanvasEditor projectId={projectId} agentTree={agentTree} socket={socket} />
     </ReactFlowProvider>
   );
 }

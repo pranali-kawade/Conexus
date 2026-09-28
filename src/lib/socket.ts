@@ -4,7 +4,7 @@ import type { Todo } from "@/agent/tools/todos";
 // Events the server pushes to the browser for one project (room "project:<projectId>").
 export type ServerEvents = {
   "tool-start": { toolCallId: string; name: string; args: unknown };
-  "tool-end": { toolCallId: string; name: string; ok: boolean; ms: number };
+  "tool-end": { toolCallId: string; name: string; ok: boolean; ms: number; nodeId?: string };
   "update-todos": { todos: Todo[] };
   "node-active": { nodeId: string };
   "run-done": Record<string, never>;

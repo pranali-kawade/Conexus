@@ -103,7 +103,7 @@ export default function Workspace({ projectId }: { projectId: string }) {
               edits and a running execution. */}
           <div className={tab === "editor" ? "min-h-0 flex-1" : "hidden"}>
             {project ? (
-              <Canvas projectId={project.id} agentTree={project.agentTree} />
+              <Canvas projectId={project.id} agentTree={project.agentTree} socket={socket} />
             ) : (
               <p className="p-4 text-sm text-muted-foreground">Loading canvas...</p>
             )}

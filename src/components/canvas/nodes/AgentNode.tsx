@@ -1,12 +1,14 @@
 import { Handle, Position, type NodeProps } from "@xyflow/react";
 import { Bot } from "lucide-react";
+import { RunningBadge } from "@/components/canvas/ActiveNodes";
 import { HANDLE, type AgentFlowNode } from "@/components/canvas/types";
 
-export default function AgentNode({ data, selected }: NodeProps<AgentFlowNode>) {
+export default function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
   return (
     <div
-      className={`w-60 rounded-lg border-2 border-violet-200 bg-card p-3 shadow-sm ${selected ? "ring-2 ring-primary" : ""}`}
+      className={`relative w-60 rounded-lg border-2 border-violet-200 bg-card p-3 shadow-sm ${selected ? "ring-2 ring-primary" : ""}`}
     >
+      <RunningBadge id={id} />
       <Handle type="target" position={Position.Left} id={HANDLE.in} />
       <div className="flex items-center gap-2">
         <span className="flex size-7 items-center justify-center rounded-md bg-violet-100 text-violet-700">
