@@ -694,3 +694,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   Only a valid tree reaches `ProjectService.updateTree`, which filters by `userId` like every other
   method. The button shows a spinner and is disabled while saving. Messages use `alert` until T8.8
   adds toasts.
+
+## T8.6 Change handlers
+- Files: `src/components/canvas/Canvas.tsx`
+- Test: drag a node, draw an edge (Agent → Tool), delete something, add a node, or edit a name — an amber
+  dot appears on Save. Just clicking (selecting) a node doesn't. After Save, the dot disappears. Nothing is
+  saved until you click Save.
+- What & why: `handleNodesChange`/`handleEdgesChange` pass React Flow's changes to the state helpers and
+  set `isDirty` if any change is a real edit (not `select` or `dimensions`, which React Flow sends just for
+  clicking or measuring). `onConnect` is new: it adds the dragged edge with React Flow's `addEdge` (only
+  edges that passed `isValidConnection` get here). Adding and editing nodes also mark the tree dirty.
+  A successful save clears the flag. There is no autosave, as the task says.

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import {
+  addEdge,
   Background,
   Controls,
   MiniMap,
@@ -10,7 +11,10 @@ import {
   useEdgesState,
   useNodesState,
   useReactFlow,
+  type Connection,
   type Edge,
+  type EdgeChange,
+  type NodeChange,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { Loader2, PanelRightClose, PanelRightOpen, Save } from "lucide-react";
@@ -70,9 +74,11 @@ function CanvasEditor({ projectId }: { projectId: string }) {
   // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
   // (drag = position change, select, remove) to that state. Positions are saved to the DB in Week 8.
   const [nodes, setNodes, onNodesChange] = useNodesState<FlowNode>(initialNodes);
-  const [edges, , onEdgesChange] = useEdgesState<Edge>(initialEdges);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>(initialEdges);
   const [isPanelOpen, setIsPanelOpen] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  // True when the canvas has changes that aren't saved yet (shown as a dot on the Save button).
+  const [isDirty, setIsDirty] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
   const { screenToFlowPosition } = useReactFlow();
 
@@ -81,6 +87,25 @@ function CanvasEditor({ projectId }: { projectId: string }) {
     nodes.find(
       (n): n is AgentFlowNode | SubAgentFlowNode => !!n.selected && (n.type === "agent" || n.type === "subagent")
     ) ?? null;
+
+  // Selecting a node or React Flow measuring its size isn't an edit; everything else (move, remove,
+  // add) makes the tree unsaved. We never autosave: the user clicks Save.
+  const isEdit = (change: NodeChange | EdgeChange) => change.type !== "select" && change.type !== "dimensions";
+
+  function handleNodesChange(changes: NodeChange<FlowNode>[]) {
+    onNodesChange(changes);
+    if (changes.some(isEdit)) setIsDirty(true);
+  }
+
+  function handleEdgesChange(changes: EdgeChange[]) {
+    onEdgesChange(changes);
+    if (changes.some(isEdit)) setIsDirty(true);
+  }
+
+  function handleConnect(connection: Connection) {
+    setEdges((eds) => addEdge(connection, eds));
+    setIsDirty(true);
+  }
 
   function newPosition() {
     return flowRef.current ? getCenteredRandomPosition(screenToFlowPosition, flowRef.current) : { x: 0, y: 0 };
@@ -93,10 +118,12 @@ function CanvasEditor({ projectId }: { projectId: string }) {
         ? { id: newId("agent"), type: "agent", position: newPosition(), data }
         : { id: newId("subagent"), type: "subagent", position: newPosition(), data };
     setNodes((nds) => [...nds, node]);
+    setIsDirty(true);
   }
 
   function addTool(name: string) {
     setNodes((nds) => [...nds, { id: newId("tool"), type: "tool", position: newPosition(), data: { name } }]);
+    setIsDirty(true);
   }
 
   function updateAgent(id: string, patch: Partial<AgentNodeData>) {
@@ -105,6 +132,7 @@ function CanvasEditor({ projectId }: { projectId: string }) {
         n.id === id && (n.type === "agent" || n.type === "subagent") ? { ...n, data: { ...n.data, ...patch } } : n
       )
     );
+    setIsDirty(true);
   }
 
   async function save() {
@@ -112,6 +140,7 @@ function CanvasEditor({ projectId }: { projectId: string }) {
     try {
       const tree = treeFromCanvas(nodes, edges);
       await makeHttpRequest(`/api/projects/${projectId}/tree`, { method: "PUT", body: tree });
+      setIsDirty(false);
       alert("Workflow saved");
     } catch (error) {
       alert((error as Error).message);
@@ -123,9 +152,15 @@ function CanvasEditor({ projectId }: { projectId: string }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-10 shrink-0 items-center justify-end gap-2 border-b bg-background px-2">
-        <Button variant="destructive" size="sm" onClick={save} disabled={isSaving}>
+        <Button variant="destructive" size="sm" className="relative" onClick={save} disabled={isSaving}>
           {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
           Save
+          {isDirty && (
+            <span
+              className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-background bg-amber-400"
+              title="Unsaved changes"
+            />
+          )}
         </Button>
         <Button
           variant="ghost"
@@ -142,8 +177,9 @@ function CanvasEditor({ projectId }: { projectId: string }) {
           <ReactFlow
             nodes={nodes}
             edges={edges}
-            onNodesChange={onNodesChange}
-            onEdgesChange={onEdgesChange}
+            onNodesChange={handleNodesChange}
+            onEdgesChange={handleEdgesChange}
+            onConnect={handleConnect}
             isValidConnection={(connection) => isValidConnection(connection, nodes, edges)}
             nodeTypes={nodeTypes}
             fitView
