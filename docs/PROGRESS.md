@@ -765,3 +765,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   `streamMode: "messages"` and `recursionLimit: 25`, and forwards only tokens from models tagged
   `conexus:answer` (the two agents), so compression or sub-agent tokens never leak into the chat. Every
   LLM call that reports usage is logged with its node, model and token count.
+
+## T9.3 Sub-agent spawning
+- Files: `src/agent/tools/subagent.ts`, `src/agent/graph.ts`
+- Test: ask the builder for something with a separate research part, e.g. "build a travel planner and
+  first research what tools it needs" — the console shows `spawn_subagent` and the helper's own tool calls;
+  its tokens don't appear in the chat, only the builder's summary does.
+- What & why: `spawn_subagent(name, instructions, task)` creates a brand-new `createAgent` whose system
+  prompt is *only* the given instructions and whose tools are *only* the file tools, runs it on the task,
+  and returns its final answer as the tool result. This lets the builder hand off a focused job with a
+  clean context. The nesting depth is carried in the run config (`subagentDepth`); at depth 2 the tool
+  refuses, so recursion is bounded. Sub-agents use the small model and aren't tagged as answers, so the
+  user only sees the builder's reply. The builder's tool list is a typed constant because createAgent's
+  overloads can't type an inline array mixing these tool types.

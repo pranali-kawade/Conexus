@@ -1,5 +1,5 @@
 import { HumanMessage, ToolMessage } from "@langchain/core/messages";
-import { tool } from "@langchain/core/tools";
+import { tool, type StructuredToolInterface } from "@langchain/core/tools";
 import {
   Annotation,
   END,
@@ -10,8 +10,8 @@ import {
 } from "@langchain/langgraph";
 import { createAgent } from "langchain";
 import { z } from "zod";
-import { appendFileTool, globFilesTool, grepFilesTool, readFileTool, writeFileTool } from "@/agent/tools/fs";
 import { searchMemoryTool } from "@/agent/tools/rag";
+import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { ANSWER_TAG, getLargeModel, getSmallModel } from "@/lib/llm/factory";
 
 export type Todo = { id: string; content: string; status: "pending" | "in_progress" | "completed" };
@@ -30,6 +30,10 @@ type State = typeof GraphState.State;
 
 const TRANSFER_TOOL = "transfer_to_agent_builder";
 
+// A typed constant rather than an inline array: createAgent infers inline arrays as exact tuples, and this
+// mix of tool types then matches none of its overloads.
+const BUILDER_TOOLS: StructuredToolInterface[] = [...FS_TOOLS, spawnSubagentTool];
+
 const MEMORY_AGENT_PROMPT = `You are the Conexus memory agent: a lightweight assistant for everyday questions.
 Answer from the memory below. If the answer may be in older conversations or uploaded documents, call
 search_memory first.
@@ -37,7 +41,8 @@ If the user asks to create, build, change or fix agents, workflows or an agent t
 call ${TRANSFER_TOOL} with a short summary of what they want. For everything else, answer directly.`;
 
 const AGENT_BUILDER_PROMPT = `You are the Conexus agent builder: a careful engineer who designs multi-agent
-workflows. Work step by step and use your file tools to keep notes in the project workspace.`;
+workflows. Work step by step and use your file tools to keep notes in the project workspace.
+For a big, separate piece of research or writing, you may delegate it with spawn_subagent.`;
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.
@@ -75,7 +80,7 @@ async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
 
   const agent = createAgent({
     model: getLargeModel(undefined, [ANSWER_TAG]),
-    tools: [writeFileTool, readFileTool, appendFileTool, globFilesTool, grepFilesTool],
+    tools: BUILDER_TOOLS,
     systemPrompt: `${AGENT_BUILDER_PROMPT}${note}\n\n${memoryContext(config)}`,
   });
   const userMessages = state.messages.filter((m) => HumanMessage.isInstance(m));
