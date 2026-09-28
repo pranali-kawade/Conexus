@@ -45,3 +45,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   `Workspace` is marked `'use client'` because it will need browser features (state, mouse events for
   resizing, the chat stream). Keeping the boundary at the Workspace means the page itself ships no
   JavaScript, and only the interactive part runs in the browser.
+
+## T1.6 Reusable project card
+- Files: `src/components/dashboard/ProjectCard.tsx`, `src/app/(private)/dashboard/page.tsx`
+- Test: `/dashboard` shows 4 cards in a grid (1 column on phones, up to 4 on wide screens) and a
+  "+ New Project" button; clicking a card opens `/workflows/<id>`.
+- What & why: `ProjectCard` takes `{ id, name, updatedAt }` and wraps a shadcn Card in a Next `Link`,
+  so the whole card is clickable. The date is shown raw for now (formatted in T3.6). The dashboard maps a
+  hard-coded array to cards; it is replaced with real data from Redux in T3.4. Tailwind's responsive
+  `grid-cols-*` classes make the grid adapt to screen width.
