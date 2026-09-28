@@ -893,3 +893,10 @@ One entry per task: files changed, how to test it, and what was built and why.
 - What & why: Pushing the to-do list on every streamed token would send the same list hundreds of times and
   re-render the checklist constantly. The event is emitted inside `write_todos` right after the file is
   written, so it fires only when the plan actually changes. Tokens travel separately over the SSE stream.
+
+## T10.5 Execution autoscroll
+- Files: `src/components/execution/ExecutionChat.tsx`
+- Test: run a workflow that gives a long answer — the Execution chat keeps scrolling down with the text.
+- What & why: Same approach as T4.9: an empty `bottomRef` div after the last message, and an effect that
+  calls `scrollIntoView({ behavior: 'smooth' })` whenever the number of messages or the last message's text
+  changes. The effect sits above the component's early returns so hooks always run in the same order.

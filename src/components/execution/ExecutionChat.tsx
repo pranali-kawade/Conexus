@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Loader2, Play } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -22,6 +22,13 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
+  const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Follow the newest text: scroll whenever a message is added or the last one grows (same as T4.9).
+  const lastContent = messages[messages.length - 1]?.content;
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, lastContent]);
 
   // Reload the saved tree whenever this tab is opened, so it always runs what was last saved.
   useEffect(() => {
@@ -97,6 +104,7 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
             )}
           </div>
         ))}
+        <div ref={bottomRef} />
       </div>
       <form className="flex gap-2 border-t p-3" onSubmit={handleSubmit}>
         <Input
