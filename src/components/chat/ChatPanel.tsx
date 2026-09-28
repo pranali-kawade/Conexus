@@ -6,11 +6,23 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import type { Todo } from "@/agent/tools/todos";
+import TodoList from "@/components/chat/TodoList";
 import { useChatStream } from "@/hooks/useChatStream";
+import type { ProjectSocket } from "@/hooks/useProjectSocket";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addMessage, appendContent, clearMessages, fetchHistory, setStreaming } from "@/store/slices/chatSlice";
+import {
+  addMessage,
+  appendContent,
+  clearMessages,
+  fetchHistory,
+  setStreaming,
+  setTodos,
+} from "@/store/slices/chatSlice";
 
-export default function ChatPanel({ projectId }: { projectId: string }) {
+type Props = { projectId: string; socket: ProjectSocket | null };
+
+export default function ChatPanel({ projectId, socket }: Props) {
   const dispatch = useAppDispatch();
   const { messages, isStreaming } = useAppSelector((state) => state.chat);
   const { startStream } = useChatStream();
@@ -22,8 +34,19 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
   // Load this project's saved conversation (reading files only, no LLM call).
   useEffect(() => {
     dispatch(clearMessages());
+    dispatch(setTodos([]));
     dispatch(fetchHistory(projectId));
   }, [dispatch, projectId]);
+
+  // The builder's plan: every `update-todos` event replaces the whole list.
+  useEffect(() => {
+    if (!socket) return;
+    const onTodos = ({ todos }: { todos: Todo[] }) => dispatch(setTodos(todos));
+    socket.on("update-todos", onTodos);
+    return () => {
+      socket.off("update-todos", onTodos);
+    };
+  }, [socket, dispatch]);
 
   // Smooth typing: every 15ms move a few characters from the queue into the last message.
   // When the queue gets long, release more per tick so the text never lags far behind the model.
@@ -77,6 +100,7 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
 
   return (
     <div className="flex h-full flex-col">
+      <TodoList />
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <p className="text-sm text-muted-foreground">Describe the agents you need in plain English.</p>

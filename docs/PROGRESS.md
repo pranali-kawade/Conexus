@@ -858,3 +858,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   the project's owner can listen. API code can't import `server.ts`, so the `io` instance is shared through
   `globalThis`, and `emitToProject(projectId, event, data)` sends typed events: `tool-start`/`tool-end`
   from the T5.8 middleware, `update-todos` from `write_todos`, and `node-active` (used from T10.3).
+
+## T10.2 To-dos in chatSlice
+- Files: `src/hooks/useProjectSocket.ts`, `src/store/slices/chatSlice.ts`, `src/components/chat/TodoList.tsx`,
+  `src/components/chat/ChatPanel.tsx`, `src/components/workspace/Workspace.tsx`
+- Test: ask "build me a weather agent" — a "PLAN · 0/4" checklist appears above the chat and ticks off live
+  (spinner on the current step, strike-through when done) while the builder works.
+- What & why: `useProjectSocket(projectId)` opens one Socket.io connection per workflow page and joins the
+  project's room on every (re)connect; it hands the socket to components once connected. `chatSlice` gets
+  `todos` and a `setTodos` reducer. ChatPanel listens for `update-todos` and replaces the list with the
+  event's payload (the builder always sends the full list, so there is nothing to merge), and removes the
+  listener on unmount. `TodoList` reads `todos` from Redux and renders nothing when it's empty.

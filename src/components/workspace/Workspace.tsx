@@ -5,6 +5,7 @@ import Canvas from "@/components/canvas/Canvas";
 import ChatPanel from "@/components/chat/ChatPanel";
 import ProjectNameInput from "@/components/workspace/ProjectNameInput";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
+import { useProjectSocket } from "@/hooks/useProjectSocket";
 import type { ProjectDTO } from "@/services/ProjectService";
 
 const MIN_WIDTH = 280;
@@ -15,6 +16,8 @@ export default function Workspace({ projectId }: { projectId: string }) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [width, setWidth] = useState(400);
   const [isDragging, setIsDragging] = useState(false);
+  // Live events (to-dos, running nodes) for this project.
+  const socket = useProjectSocket(projectId);
 
   useEffect(() => {
     makeHttpRequest<{ project: ProjectDTO }>(`/api/projects/${projectId}`)
@@ -69,7 +72,7 @@ export default function Workspace({ projectId }: { projectId: string }) {
 
       <div className="flex min-h-0 flex-1">
         <section className="shrink-0" style={{ width }}>
-          <ChatPanel projectId={projectId} />
+          <ChatPanel projectId={projectId} socket={socket} />
         </section>
         <div
           className={`w-1 shrink-0 cursor-col-resize ${isDragging ? "bg-primary" : "bg-border hover:bg-primary/50"}`}

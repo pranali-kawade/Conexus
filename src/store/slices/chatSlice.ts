@@ -1,15 +1,18 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
+import type { Todo } from "@/agent/tools/todos";
 import type { ChatMessage } from "@/lib/chatHistory";
 
 type ChatState = {
   messages: ChatMessage[];
   isStreaming: boolean;
+  todos: Todo[]; // the agent builder's live plan, replaced by each `update-todos` socket event
 };
 
 const initialState: ChatState = {
   messages: [],
   isStreaming: false,
+  todos: [],
 };
 
 export const fetchHistory = createAsyncThunk("chat/fetchHistory", async (projectId: string) => {
@@ -37,6 +40,9 @@ const chatSlice = createSlice({
     setStreaming: (state, action: PayloadAction<boolean>) => {
       state.isStreaming = action.payload;
     },
+    setTodos: (state, action: PayloadAction<Todo[]>) => {
+      state.todos = action.payload;
+    },
   },
   extraReducers: (builder) => {
     builder.addCase(fetchHistory.fulfilled, (state, action) => {
@@ -45,5 +51,5 @@ const chatSlice = createSlice({
   },
 });
 
-export const { addMessage, appendContent, clearMessages, setStreaming } = chatSlice.actions;
+export const { addMessage, appendContent, clearMessages, setStreaming, setTodos } = chatSlice.actions;
 export default chatSlice.reducer;
