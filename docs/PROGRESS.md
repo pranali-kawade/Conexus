@@ -581,3 +581,12 @@ One entry per task: files changed, how to test it, and what was built and why.
 - What & why: React Flow positions nodes in "flow coordinates" (pixels at zoom 1, origin top-left).
   Storing the same numbers in the JSON means what you saved is exactly what you see after reload, with no
   conversion step. Zooming and panning change the view, not the stored positions.
+
+## T7.5 Drag updates
+- Files: `src/components/canvas/Canvas.tsx`
+- Test: drag a node — it follows the mouse and stays where you drop it; click a node — it gets selected.
+- What & why: The canvas switched from React Flow's internal ("uncontrolled") state to our own state with
+  `useNodesState` / `useEdgesState`. React Flow reports every drag, select or delete as a list of
+  *changes*; `onNodesChange` applies them to our `nodes` array, so our state always has the current
+  positions. Owning the state is what makes the next steps possible: editing node data from the right
+  panel, marking the tree "unsaved", and saving positions to MongoDB in Week 8.

@@ -1,6 +1,14 @@
 "use client";
 
-import { Background, Controls, MiniMap, ReactFlow, type Edge } from "@xyflow/react";
+import {
+  Background,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  useEdgesState,
+  useNodesState,
+  type Edge,
+} from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import AgentNode from "@/components/canvas/nodes/AgentNode";
 import InputNode from "@/components/canvas/nodes/InputNode";
@@ -41,9 +49,21 @@ const initialEdges: Edge[] = [
 ];
 
 export default function Canvas() {
+  // Controlled flow: we own the nodes/edges state. onNodesChange applies React Flow's changes
+  // (drag = position change, select, remove) to that state. Positions are saved to the DB in Week 8.
+  const [nodes, , onNodesChange] = useNodesState<FlowNode>(initialNodes);
+  const [edges, , onEdgesChange] = useEdgesState<Edge>(initialEdges);
+
   return (
     <div className="h-full w-full">
-      <ReactFlow defaultNodes={initialNodes} defaultEdges={initialEdges} nodeTypes={nodeTypes} fitView>
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        nodeTypes={nodeTypes}
+        fitView
+      >
         <Background />
         <Controls />
         <MiniMap />
