@@ -378,3 +378,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   and `memory/archive/` for old days. `appendInteraction` reuses the Week 4 `appendMessage`, so there is
   only one place that writes the log format. Missing files read as empty text instead of throwing.
   `archiveDay(date)` moves a daily file to `archive/`; T6.8 adds summarizing and vectorizing first.
+
+## T5.4 glob tool
+- Files: `src/agent/tools/fs/index.ts`, `package.json` (glob)
+- Test: ask an agent (Week 9+) to "list all markdown files" — it calls `glob_files("**/*.md")` and gets
+  paths like `memory/daily/2026-09-28.md`. `glob_files("../**")` returns a rejection error.
+- What & why: `glob_files(pattern)` uses the `glob` package with `cwd` set to the project workspace, so the
+  results are relative paths inside it. Patterns that are absolute or contain `..` are rejected before
+  searching, and each match is checked with `resolveSafe` as a second guard. At most 100 paths are
+  returned (with a note when there are more) so a big folder can't flood the model's context.

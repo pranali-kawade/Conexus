@@ -1,12 +1,27 @@
 import { promises as fs } from "fs";
 import path from "path";
 import { tool } from "@langchain/core/tools";
+import { glob } from "glob";
 import { z } from "zod";
-import { getProjectId, resolveSafe } from "@/agent/workspace";
+import { getProjectId, getWorkspaceRoot, resolveSafe } from "@/agent/workspace";
+
+const MAX_GLOB_RESULTS = 100;
 
 // Tool errors are returned as text (not thrown) so the agent can read them and try again.
 function errorText(error: unknown): string {
   return `Error: ${error instanceof Error ? error.message : String(error)}`;
+}
+
+// Files matching a glob pattern, as paths relative to the workspace. Patterns that try to leave the
+// workspace ("../**", "/etc/*") are rejected, and every match is checked again with resolveSafe.
+async function globInWorkspace(projectId: string, pattern: string): Promise<string[]> {
+  if (path.isAbsolute(pattern) || pattern.split(/[\\/]/).includes("..")) {
+    throw new Error(`Pattern "${pattern}" is outside the project workspace and was rejected`);
+  }
+  const root = getWorkspaceRoot(projectId);
+  const matches = await glob(pattern, { cwd: root, nodir: true });
+  for (const rel of matches) resolveSafe(projectId, rel); // throws if a match is somehow outside
+  return matches.sort();
 }
 
 export const writeFileTool = tool(
@@ -65,6 +80,28 @@ export const appendFileTool = tool(
     schema: z.object({
       path: z.string().describe("Relative file path, e.g. notes/log.md"),
       content: z.string().describe("Text to add at the end"),
+    }),
+  }
+);
+
+export const globFilesTool = tool(
+  async ({ pattern }, config) => {
+    try {
+      const matches = await globInWorkspace(getProjectId(config), pattern);
+      if (matches.length === 0) return "No files match.";
+      const shown = matches.slice(0, MAX_GLOB_RESULTS).join("\n");
+      return matches.length > MAX_GLOB_RESULTS
+        ? `${shown}\n[showing ${MAX_GLOB_RESULTS} of ${matches.length} files]`
+        : shown;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "glob_files",
+    description: "List files in the project workspace that match a glob pattern (max 100), e.g. **/*.md",
+    schema: z.object({
+      pattern: z.string().describe("Glob pattern relative to the workspace, e.g. memory/**/*.md"),
     }),
   }
 );
