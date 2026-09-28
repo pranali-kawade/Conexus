@@ -94,3 +94,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   Better Auth (sign-in redirect, Google callback, session, sign-out). `auth-client.ts` gives the browser
   `signIn`/`signOut`. The private layout reads the session from the request cookies on the server and
   redirects to `/login` when there is none, so every private page is protected in one place.
+
+## T2.2 Google Cloud Console config (manual step)
+- Files: `docs/SETUP.md`
+- Test: follow SETUP.md, then log in with Google (same test as T2.1).
+- What & why: Google only redirects back to URLs registered on the OAuth client, so the redirect URI
+  `http://localhost:3000/api/auth/callback/google` (Better Auth's callback path) must be added in the
+  Console. The three basic scopes let us read the user's email, name and picture. This is a manual step
+  in Google's website, so the task is documentation only.
