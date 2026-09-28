@@ -333,3 +333,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   tables and strikethrough. Only assistant messages are rendered this way; user text stays plain.
   Tailwind v4 has no default list/table styles, so a few `[&_ul]:list-disc`-style classes on the wrapper
   style the generated tags. No syntax highlighting, as the task says.
+
+## T4.9 Smooth typing + autoscroll
+- Files: `src/components/chat/ChatPanel.tsx`
+- Test: ask for a long answer — it types out evenly instead of in bursts, and the chat keeps scrolling
+  so the newest line stays visible.
+- What & why: Network chunks arrive unevenly (sometimes a whole sentence at once). Instead of showing them
+  immediately, tokens are added to a `useRef` string queue (a ref, so adding to it doesn't re-render).
+  While streaming, a `setInterval` every 15ms moves a few characters from the queue into the message with
+  `appendContent`; if the queue grows, it moves more per tick so the text never falls far behind. When
+  streaming ends, the interval is cleared and anything left is shown at once. An empty `bottomRef` div
+  sits after the last message, and an effect calls `scrollIntoView({ behavior: 'smooth' })` whenever the
+  message count or the last message's text changes.
+
+**Week 4 complete.**

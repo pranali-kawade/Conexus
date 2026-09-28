@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -15,12 +15,43 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
   const { messages, isStreaming } = useAppSelector((state) => state.chat);
   const { startStream } = useChatStream();
   const [input, setInput] = useState("");
+  // Streamed text waiting to be "typed" into the chat.
+  const queueRef = useRef("");
+  const bottomRef = useRef<HTMLDivElement>(null);
 
   // Load this project's saved conversation (reading files only, no LLM call).
   useEffect(() => {
     dispatch(clearMessages());
     dispatch(fetchHistory(projectId));
   }, [dispatch, projectId]);
+
+  // Smooth typing: every 15ms move a few characters from the queue into the last message.
+  // When the queue gets long, release more per tick so the text never lags far behind the model.
+  useEffect(() => {
+    if (!isStreaming) return;
+    const timer = setInterval(() => {
+      const queue = queueRef.current;
+      if (!queue) return;
+      const count = Math.max(3, Math.ceil(queue.length / 20));
+      queueRef.current = queue.slice(count);
+      dispatch(appendContent(queue.slice(0, count)));
+    }, 15);
+
+    return () => {
+      clearInterval(timer);
+      // The stream is over: show whatever is still queued right away.
+      if (queueRef.current) {
+        dispatch(appendContent(queueRef.current));
+        queueRef.current = "";
+      }
+    };
+  }, [isStreaming, dispatch]);
+
+  // Follow the newest text: scroll whenever a message is added or the last one grows.
+  const lastContent = messages[messages.length - 1]?.content;
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages.length, lastContent]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,11 +65,11 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
 
     try {
       await startStream(projectId, message, (event) => {
-        if (event.type === "token") dispatch(appendContent(event.content));
-        if (event.type === "error") dispatch(appendContent(`\n\n**Error:** ${event.message}`));
+        if (event.type === "token") queueRef.current += event.content;
+        if (event.type === "error") queueRef.current += `\n\n**Error:** ${event.message}`;
       });
     } catch (error) {
-      dispatch(appendContent(`**Error:** ${(error as Error).message}`));
+      queueRef.current += `**Error:** ${(error as Error).message}`;
     } finally {
       dispatch(setStreaming(false));
     }
@@ -66,6 +97,7 @@ export default function ChatPanel({ projectId }: { projectId: string }) {
             )}
           </div>
         ))}
+        <div ref={bottomRef} />
       </div>
 
       <form className="flex gap-2 border-t p-3" onSubmit={handleSubmit}>
