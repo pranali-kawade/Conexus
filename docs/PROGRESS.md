@@ -323,3 +323,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   `appendContent` (adds streamed text to the last message) and `clearMessages`, plus a `fetchHistory`
   thunk. The new `ChatPanel` loads history on mount; on Send it adds the user message and an empty
   assistant message, then appends each streamed token to it.
+
+## T4.8 Markdown rendering
+- Files: `src/components/chat/ChatPanel.tsx`, `package.json`
+- Test: ask "give me a table of 3 fruits and a bullet list" — the reply shows a real table and bullets,
+  not raw `|` and `-` characters.
+- What & why: Models answer in Markdown. `react-markdown` turns it into React elements (it never uses
+  `dangerouslySetInnerHTML`, so model output can't inject HTML), and `remark-gfm` adds GitHub extras like
+  tables and strikethrough. Only assistant messages are rendered this way; user text stays plain.
+  Tailwind v4 has no default list/table styles, so a few `[&_ul]:list-disc`-style classes on the wrapper
+  style the generated tags. No syntax highlighting, as the task says.
