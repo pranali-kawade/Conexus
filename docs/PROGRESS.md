@@ -1001,3 +1001,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   (`z.iso.datetime({ offset: true })`), checks that the end is after the start, and the description says so
   with an example, so the model gets a precise error it can correct. Workflow agents now also get the
   current date and time in their system prompt, which they need to turn "tomorrow at 3pm" into an ISO time.
+
+## T11.5 Exa search
+- Files: `src/agent/tools/webSearch.ts`, `docs/SETUP.md` (`EXA_API_KEY`), `package.json` (exa-js)
+- Test: a workflow agent with `web_search` — "what's the weather in Pune today?" → the console shows
+  `[exa] search results=3`, and the answer cites real URLs.
+- What & why: `web_search(query, numResults = 3)` calls Exa's `search` with `contents.text.maxCharacters:
+  500`, so each result comes back with a title, URL and a ~500-character excerpt in one API call (no second
+  "fetch page" call). `numResults` defaults to 3 and the schema caps it at 5, per our budget rules: every
+  result is text the model has to read, so more results cost more tokens. The Exa client is created once
+  and reused. Results are formatted as a numbered list the model can cite.
