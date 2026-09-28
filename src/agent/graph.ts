@@ -1,3 +1,5 @@
+import { HumanMessage, ToolMessage } from "@langchain/core/messages";
+import { tool } from "@langchain/core/tools";
 import {
   Annotation,
   END,
@@ -7,9 +9,10 @@ import {
   type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
 import { createAgent } from "langchain";
+import { z } from "zod";
 import { appendFileTool, globFilesTool, grepFilesTool, readFileTool, writeFileTool } from "@/agent/tools/fs";
 import { searchMemoryTool } from "@/agent/tools/rag";
-import { getLargeModel, getSmallModel } from "@/lib/llm/factory";
+import { ANSWER_TAG, getLargeModel, getSmallModel } from "@/lib/llm/factory";
 
 export type Todo = { id: string; content: string; status: "pending" | "in_progress" | "completed" };
 
@@ -25,12 +28,25 @@ export const GraphState = Annotation.Root({
 
 type State = typeof GraphState.State;
 
+const TRANSFER_TOOL = "transfer_to_agent_builder";
+
 const MEMORY_AGENT_PROMPT = `You are the Conexus memory agent: a lightweight assistant for everyday questions.
 Answer from the memory below. If the answer may be in older conversations or uploaded documents, call
-search_memory first.`;
+search_memory first.
+If the user asks to create, build, change or fix agents, workflows or an agent tree, do NOT do it yourself:
+call ${TRANSFER_TOOL} with a short summary of what they want. For everything else, answer directly.`;
 
 const AGENT_BUILDER_PROMPT = `You are the Conexus agent builder: a careful engineer who designs multi-agent
 workflows. Work step by step and use your file tools to keep notes in the project workspace.`;
+
+// Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
+// the graph then routes to agentBuilder.
+const transferToAgentBuilder = tool(async ({ task }) => `Transferring to the agent builder. Task: ${task}`, {
+  name: TRANSFER_TOOL,
+  description: "Hand the conversation to the agent builder when the user wants to create or modify agents or workflows.",
+  schema: z.object({ task: z.string().describe("Short summary of what the user wants built or changed") }),
+  returnDirect: true,
+});
 
 // The memory context (Memory.md + today's log) is assembled by the chat route and passed in the run config.
 function memoryContext(config: LangGraphRunnableConfig): string {
@@ -38,26 +54,39 @@ function memoryContext(config: LangGraphRunnableConfig): string {
   return typeof context === "string" ? context : "";
 }
 
-// memoryAgent: cheap model, answers from memory.
+// memoryAgent: cheap model, answers from memory, hands off building work.
 async function memoryAgentNode(state: State, config: LangGraphRunnableConfig) {
   const agent = createAgent({
-    model: getSmallModel(),
-    tools: [searchMemoryTool],
+    model: getSmallModel(undefined, [ANSWER_TAG]),
+    tools: [searchMemoryTool, transferToAgentBuilder],
     systemPrompt: `${MEMORY_AGENT_PROMPT}\n\n${memoryContext(config)}`,
   });
   const result = await agent.invoke({ messages: state.messages }, config);
   return { messages: result.messages };
 }
 
-// agentBuilder: the larger model, a deep agent with file tools.
+// agentBuilder: the larger model, a deep agent with file tools. It sees the user's messages plus the
+// memory agent's hand-off note (not the memory agent's internal tool calls).
 async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
+  const handoff = [...state.messages]
+    .reverse()
+    .find((m) => ToolMessage.isInstance(m) && m.name === TRANSFER_TOOL);
+  const note = handoff ? `\n\nHand-off note from the memory agent: ${handoff.text}` : "";
+
   const agent = createAgent({
-    model: getLargeModel(),
+    model: getLargeModel(undefined, [ANSWER_TAG]),
     tools: [writeFileTool, readFileTool, appendFileTool, globFilesTool, grepFilesTool],
-    systemPrompt: `${AGENT_BUILDER_PROMPT}\n\n${memoryContext(config)}`,
+    systemPrompt: `${AGENT_BUILDER_PROMPT}${note}\n\n${memoryContext(config)}`,
   });
-  const result = await agent.invoke({ messages: state.messages }, config);
+  const userMessages = state.messages.filter((m) => HumanMessage.isInstance(m));
+  const result = await agent.invoke({ messages: userMessages }, config);
   return { messages: result.messages };
+}
+
+// After memoryAgent: go to agentBuilder if the last thing it did was the hand-off tool, else finish.
+function routeAfterMemoryAgent(state: State): "agentBuilder" | typeof END {
+  const last = state.messages[state.messages.length - 1];
+  return ToolMessage.isInstance(last) && last.name === TRANSFER_TOOL ? "agentBuilder" : END;
 }
 
 export function buildGraph() {
@@ -65,7 +94,7 @@ export function buildGraph() {
     .addNode("memoryAgent", memoryAgentNode)
     .addNode("agentBuilder", agentBuilderNode)
     .addEdge(START, "memoryAgent")
-    .addEdge("memoryAgent", END)
+    .addConditionalEdges("memoryAgent", routeAfterMemoryAgent, ["agentBuilder", END])
     .addEdge("agentBuilder", END)
     .compile();
 }

@@ -751,3 +751,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   everyday questions) and `agentBuilder` (large model, file tools: for designing workflows). Each node
   builds a LangChain v1 `createAgent` (a ready-made tool-calling loop) and runs it on the current messages.
   The memory context (Memory.md + today's log) arrives through the run config.
+
+## T9.2 Hand-off
+- Files: `src/agent/graph.ts`, `src/app/api/agents/stream/route.ts`, `src/lib/llm/factory.ts` (`tags`, `ANSWER_TAG`)
+- Test: send "hello" — the console shows `[llm] memoryAgent ...` and a short answer. Send "build me a
+  weather agent" — the console shows `[tool] ... transfer_to_agent_builder` (after T9.5) and then
+  `[llm] agentBuilder ...`, and the builder's reply streams into the chat (Fig. 23 in PM-1).
+- What & why: memoryAgent has a `transfer_to_agent_builder({ task })` tool, and its prompt says to call it
+  for any request to create or change agents/workflows. The tool is `returnDirect`, so memoryAgent stops
+  right after calling it (no extra LLM call). A router after memoryAgent checks whether the last message
+  is that tool's result and goes to `agentBuilder`, otherwise ends. The builder gets the user's messages
+  plus the hand-off note, not memoryAgent's internal tool calls. The chat route now runs the graph with
+  `streamMode: "messages"` and `recursionLimit: 25`, and forwards only tokens from models tagged
+  `conexus:answer` (the two agents), so compression or sub-agent tokens never leak into the chat. Every
+  LLM call that reports usage is logged with its node, model and token count.
