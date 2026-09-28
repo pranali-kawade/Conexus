@@ -32,3 +32,11 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   there is another page. This avoids a separate `countDocuments` query.
 - **T3.3** The "Load more" button is added together with the Redux-driven list in T3.4, because the
   dashboard still used the hard-coded array during T3.3.
+- **T4.1** Model env layout: `LLM_SMALL_MODEL` and `LLM_LARGE_MODEL` are model names, and `LLM_PROVIDER`
+  ("fireworks" or "cerebras", default fireworks) says which provider hosts them. `FIREWORKS_MODEL` and
+  `CEREBRAS_MODEL` are the per-provider defaults the task asks for, used when an AgentTree node names a
+  provider but no model. Temperature is 0.2 for every model.
+- **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
+  API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
+  issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which
+  LangChain doesn't do, and there is no fixed version yet.

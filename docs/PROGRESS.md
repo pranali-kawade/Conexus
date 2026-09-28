@@ -251,3 +251,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   first render, so re-renders keep the same store instead of making a new empty one.
 
 **Week 3 complete.**
+
+## T4.1 LLM factory
+- Files: `src/lib/llm/factory.ts`, `.env.example`, `package.json`
+- Test: used by the chat stream (T4.2). With the env set, sending a chat message gets a model reply.
+- What & why: `getModel(provider, modelName?, maxTokens?)` returns a LangChain chat model for Fireworks or
+  Cerebras, so the rest of the app never imports a provider class directly. Every model gets
+  `maxRetries: 1` (LangChain's default of 6 retries would burn free-tier quota), a `maxTokens` cap
+  (`MAX_TOKENS`: chat 1024, summary 512, AgentTree 4096) and a low temperature. `getSmallModel()` and
+  `getLargeModel()` pick the cheap and the large model from env. There is no mock model.
