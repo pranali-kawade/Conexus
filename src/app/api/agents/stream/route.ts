@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withAuth } from "@/lib/api/withAuth";
 import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { appendMessage } from "@/lib/chatHistory";
 import { getSmallModel } from "@/lib/llm/factory";
 import { ProjectService } from "@/services/ProjectService";
 
@@ -29,6 +30,8 @@ export const POST = withHeaderHandler(
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
+    await appendMessage(projectId, "user", message);
+
     const model = getSmallModel();
     const encoder = new TextEncoder();
 
@@ -38,14 +41,21 @@ export const POST = withHeaderHandler(
           controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
         };
 
+        // Backend buffer: the whole assistant answer, collected chunk by chunk, so we can log it at the end.
+        let fullText = "";
+
         try {
           const chunks = await model.stream(message);
           let tokensUsed: number | undefined;
           for await (const chunk of chunks) {
-            if (chunk.text) send({ type: "token", content: chunk.text });
+            if (chunk.text) {
+              fullText += chunk.text;
+              send({ type: "token", content: chunk.text });
+            }
             if (chunk.usage_metadata) tokensUsed = chunk.usage_metadata.total_tokens;
           }
           console.log(`[llm] chat stream model=${process.env.LLM_SMALL_MODEL} tokens=${tokensUsed ?? "n/a"}`);
+          await appendMessage(projectId, "assistant", fullText);
           send({ type: "done" });
         } catch (error) {
           console.error("[llm] chat stream failed:", error);

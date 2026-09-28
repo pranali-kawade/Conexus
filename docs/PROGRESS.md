@@ -272,3 +272,21 @@ One entry per task: files changed, how to test it, and what was built and why.
   `data: {"type":"token","content":"..."}\n\n`; the blank line ends one event. A final `done` event (or an
   `error` event if the model fails) tells the browser to stop. `Content-Type: text/event-stream` and
   `Cache-Control: no-cache` stop proxies from buffering the stream.
+
+## T4.3 ChatHistory logging
+- Files: `src/lib/chatHistory.ts`, `src/app/api/agents/stream/route.ts`
+- Test: send a chat message, then open `workspace/<projectId>/memory/daily/<today>.md` — it has
+  `## [HH:MM] user` with your message and `## [HH:MM] assistant` with the full reply.
+- What & why: `appendMessage(projectId, role, content)` adds one entry to today's Markdown log with
+  `fs.promises.appendFile`, creating the folders first (`mkdir` with `recursive: true`). Plain Markdown
+  files are the agent's short-term memory: easy to read by eye, and later (Week 5–6) summarized and
+  searched. The stream route writes the user message before calling the model and the assistant's full
+  answer after the stream ends (using the buffer described in T4.4).
+
+## T4.4 Backend chunk buffer
+- Files: `src/app/api/agents/stream/route.ts` (code added together with T4.3, which needed it)
+- Test: same as T4.3 — the assistant entry in the daily log contains the complete answer, not one chunk.
+- What & why: The model sends the answer in many small chunks. While forwarding each chunk to the browser,
+  the route also adds it to a `fullText` string. When the stream ends, `fullText` is the complete answer,
+  which is what gets logged. The same buffer is what the think-tag filter (T4.5) works on, so hidden
+  reasoning is removed before logging too.
