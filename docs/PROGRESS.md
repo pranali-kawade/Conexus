@@ -368,3 +368,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   the project folder when the Next.js server runs, so workspaces live next to the code. The chat
   history code now uses `getWorkspaceRoot` too, so every file access goes through the same helper, which
   also checks that `projectId` is a 24-character ObjectId (so the id itself can't contain `..`).
+
+## T5.3 MemoryManager
+- Files: `src/agent/memory/MemoryManager.ts`
+- Test: used by the ContextAssembler (T5.7) and summarization (T5.9); after chatting, `getTodayLog()`
+  returns today's log and `getMemoryFile()` returns `memory/Memory.md` (empty until T5.9 writes it).
+- What & why: One object per project (`new MemoryManager(projectId)`) that knows the memory folder
+  layout: `memory/daily/YYYY-MM-DD.md` for raw conversation, `memory/Memory.md` for the long-lived summary,
+  and `memory/archive/` for old days. `appendInteraction` reuses the Week 4 `appendMessage`, so there is
+  only one place that writes the log format. Missing files read as empty text instead of throwing.
+  `archiveDay(date)` moves a daily file to `archive/`; T6.8 adds summarizing and vectorizing first.
