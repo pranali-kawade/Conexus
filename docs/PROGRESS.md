@@ -542,3 +542,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   for everyone despite the optional-peer conflict described for T6.4.
 
 **Week 6 complete.**
+
+## T7.1 Canvas
+- Files: `src/components/canvas/Canvas.tsx`, `src/components/workspace/Workspace.tsx`, `package.json`
+- Test: open a workflow page — the right panel shows a dotted background, three connected nodes, zoom
+  controls (bottom left) and a minimap (bottom right). You can pan and zoom.
+- What & why: `@xyflow/react` (React Flow v12) draws node graphs: we give it `nodes` (id, position, data)
+  and `edges` (source → target) and it handles dragging, zooming and panning. `Background` draws the dot
+  grid, `Controls` the zoom buttons, `MiniMap` the overview. Its stylesheet is imported once in the
+  component. The nodes are a hard-coded `initialNodes` array for now; Week 8 builds them from the saved
+  AgentTree. The canvas needs a parent with a real height, so it fills the Workspace's right section.

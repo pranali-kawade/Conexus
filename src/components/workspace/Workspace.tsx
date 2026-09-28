@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Canvas from "@/components/canvas/Canvas";
 import ChatPanel from "@/components/chat/ChatPanel";
 import ProjectNameInput from "@/components/workspace/ProjectNameInput";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
@@ -74,8 +75,8 @@ export default function Workspace({ projectId }: { projectId: string }) {
           className={`w-1 shrink-0 cursor-col-resize ${isDragging ? "bg-primary" : "bg-border hover:bg-primary/50"}`}
           onMouseDown={() => setIsDragging(true)}
         />
-        <section className="flex-1 bg-muted/30 p-4">
-          <p className="text-sm text-muted-foreground">Canvas</p>
+        <section className="min-w-0 flex-1 bg-muted/30">
+          <Canvas />
         </section>
       </div>
     </div>
