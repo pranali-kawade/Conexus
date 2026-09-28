@@ -13,3 +13,10 @@ One entry per task: files changed, how to test it, and what was built and why.
   `(private)` for pages that will need a session (dashboard, workflows). Route groups in parentheses don't
   appear in the URL. The workflow page reads `projectId` from `params`, which is a Promise in Next 16,
   so the page is `async` and awaits it. `/` redirects to `/dashboard`.
+
+## T1.2 Path alias
+- Files: `tsconfig.json` (already had it), `src/app/layout.tsx`
+- Test: `npx tsc --noEmit` passes; `src/app/layout.tsx` imports `@/app/globals.css`.
+- What & why: `tsconfig.json` maps `@/*` to `./src/*` (create-next-app set this up). With the alias,
+  imports look like `@/components/ui/button` instead of long `../../..` chains, which stay correct when
+  files move. The root layout now imports its CSS through the alias to prove it resolves.
