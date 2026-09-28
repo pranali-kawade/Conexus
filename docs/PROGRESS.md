@@ -563,3 +563,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   each node type carries, so `data.name` etc. are type-checked. The input type is called `inputNode`
   because `input` is a built-in React Flow type. `nodeTypes` is defined outside the component so React
   Flow doesn't re-create node components on every render.
+
+## T7.3 Handles
+- Files: `src/components/canvas/types.ts` (`HANDLE`), all five node files, `src/components/canvas/Canvas.tsx`
+- Test: the example edges now render, and each starts and ends at the right dot: input's right side →
+  manager's left, manager's right → model, manager's bottom → worker's top, worker's bottom → tool's top.
+- What & why: `<Handle>` elements are the connection dots on a node. Each has a `type` (source = edges
+  go out, target = edges come in), a `position`, and an `id` from the shared `HANDLE` constant, laid out
+  exactly as in the task's table. Edges reference `sourceHandle`/`targetHandle` by those ids, which is
+  also what T8.7's direction rules check (e.g. a Tool only has a Top target handle, so nothing can leave it).

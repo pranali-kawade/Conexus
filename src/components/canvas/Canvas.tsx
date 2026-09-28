@@ -7,7 +7,7 @@ import InputNode from "@/components/canvas/nodes/InputNode";
 import ModelNode from "@/components/canvas/nodes/ModelNode";
 import SubAgentNode from "@/components/canvas/nodes/SubAgentNode";
 import ToolNode from "@/components/canvas/nodes/ToolNode";
-import type { FlowNode } from "@/components/canvas/types";
+import { HANDLE, type FlowNode } from "@/components/canvas/types";
 
 // Maps each node `type` to the component that draws it. Defined outside the component so React Flow
 // doesn't see a "new" object on every render.
@@ -34,10 +34,10 @@ const initialNodes: FlowNode[] = [
 ];
 
 const initialEdges: Edge[] = [
-  { id: "input-manager", source: "input", target: "manager" },
-  { id: "manager-model", source: "manager", target: "model" },
-  { id: "manager-worker", source: "manager", target: "worker" },
-  { id: "worker-tool", source: "worker", target: "tool" },
+  { id: "input-manager", source: "input", sourceHandle: HANDLE.out, target: "manager", targetHandle: HANDLE.in },
+  { id: "manager-model", source: "manager", sourceHandle: HANDLE.model, target: "model", targetHandle: HANDLE.in },
+  { id: "manager-worker", source: "manager", sourceHandle: HANDLE.children, target: "worker", targetHandle: HANDLE.in },
+  { id: "worker-tool", source: "worker", sourceHandle: HANDLE.children, target: "tool", targetHandle: HANDLE.in },
 ];
 
 export default function Canvas() {
