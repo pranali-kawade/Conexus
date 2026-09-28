@@ -608,3 +608,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   takes the canvas element's on-screen centre and converts it with React Flow's `screenToFlowPosition`,
   then adds a random offset of up to ±80px on each axis. Without the offset, several new nodes would land
   exactly on top of each other and look like one.
+
+## T7.8 Tree to nodes
+- Files: `src/components/canvas/utils/buildNodes.ts`, `src/lib/agentTree/schema.ts` (the T8.1 schema,
+  written here because `buildNodes` needs its types)
+- Test: used on page load (T8.9). A saved tree with a manager, 2 workers and a few tools renders as a
+  tidy top-down tree with nothing overlapping, even if no positions were saved (T12.7).
+- What & why: The AgentTree is nested (agents contain `children`), but React Flow wants one flat `nodes`
+  array. `buildNodes(tree)` walks the tree recursively and emits, per agent: the agent node, a model node
+  to its right, and a row of tool nodes below it; then recurses into the children, plus one chat-input
+  node left of the root. Nodes with a saved `position` keep it. Otherwise each subtree first measures
+  how wide it needs to be (`subtreeWidth`) and the children are spread side by side under their parent
+  using those widths, so sibling subtrees can't overlap. Model/tool ids are derived from the agent id
+  (`<agentId>__model`, `<agentId>__tool__<name>`), so they stay stable between loads.
