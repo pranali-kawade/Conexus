@@ -1050,3 +1050,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   `z.enum(TOOL_NAMES)`), the right panel's list, the builder's prompt, `treeFromCanvas` (a clear error for an
   unknown tool node), and the executor, which now looks tools up in `TOOL_REGISTRY` instead of its own
   temporary list.
+
+## T11.9 Auth error fallback
+- Files: `src/agent/tools/google.ts`
+- Test: revoke Conexus's access at myaccount.google.com → Security → Third-party access (or delete the
+  `refreshToken` from your `account` document), then run a workflow that sends an email — the agent replies
+  that Google access expired and you should sign in again; the server doesn't crash.
+- What & why: When a refresh token is revoked or expired, Google answers `invalid_grant` or HTTP 401. A raw
+  error would stop the run or show the user a stack trace. All Google tools share one `errorText` helper,
+  which now recognises these auth failures (401 in `code`/`status`/`response.status`, `invalid_grant`, or
+  no stored refresh token) and returns exactly "Google access expired — ask the user to sign in again." The
+  agent reads that like any tool result and tells the user what to do. Other errors are still returned
+  with their message.
+
+**Week 11 complete.**

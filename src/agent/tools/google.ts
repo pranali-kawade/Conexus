@@ -7,8 +7,29 @@ import { insertRow, readRows } from "@/lib/google/sheets";
 
 const MAX_ROWS_RETURNED = 100;
 
-// Tool errors are returned as text (not thrown) so the agent can read them and react.
+const AUTH_EXPIRED = "Google access expired — ask the user to sign in again.";
+
+// True for errors that mean our Google credentials no longer work: HTTP 401, a revoked/expired refresh
+// token ("invalid_grant"), or no refresh token stored at all.
+function isGoogleAuthError(error: unknown): boolean {
+  const e = error as { code?: unknown; status?: unknown; response?: { status?: unknown }; message?: unknown };
+  const message = typeof e?.message === "string" ? e.message : "";
+  return (
+    e?.code === 401 ||
+    e?.status === 401 ||
+    e?.response?.status === 401 ||
+    message.includes("invalid_grant") ||
+    message.includes("No Google refresh token")
+  );
+}
+
+// Tool errors are returned as text (not thrown) so the agent can read them and react. Expired Google access
+// becomes one clear sentence the agent can pass on to the user.
 function errorText(error: unknown): string {
+  if (isGoogleAuthError(error)) {
+    console.warn("[google] auth error:", error);
+    return AUTH_EXPIRED;
+  }
   return `Error: ${error instanceof Error ? error.message : String(error)}`;
 }
 
