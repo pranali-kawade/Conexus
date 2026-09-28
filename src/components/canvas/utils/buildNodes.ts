@@ -1,5 +1,5 @@
-import type { XYPosition } from "@xyflow/react";
-import type { FlowNode } from "@/components/canvas/types";
+import type { Edge, XYPosition } from "@xyflow/react";
+import { HANDLE, type FlowNode } from "@/components/canvas/types";
 import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
 
 // Sizes used by the automatic layout (roughly the rendered node sizes plus spacing).
@@ -78,4 +78,31 @@ export function buildNodes(tree: AgentTree): FlowNode[] {
     data: { label: "Chat input" },
   });
   return nodes;
+}
+
+function edge(source: string, sourceHandle: string, target: string): Edge {
+  return { id: `${source}->${target}`, source, sourceHandle, target, targetHandle: HANDLE.in };
+}
+
+// Edges for one agent: to its model, to each of its tools, to each child (then recurse into the child).
+function connect(agent: AgentNode, edges: Edge[]): void {
+  // A manager's model hangs off its Right handle; a worker only has a Bottom source handle.
+  const modelHandle = agent.type === "agent" ? HANDLE.model : HANDLE.children;
+  edges.push(edge(agent.id, modelHandle, modelNodeId(agent.id)));
+
+  for (const tool of new Set(agent.tools)) {
+    edges.push(edge(agent.id, HANDLE.children, toolNodeId(agent.id, tool)));
+  }
+  for (const child of agent.children) {
+    edges.push(edge(agent.id, HANDLE.children, child.id)); // parent Bottom → child Top
+    connect(child, edges);
+  }
+}
+
+// autoConnect: the edges that go with buildNodes(tree) — Input → root, parent → each child,
+// each agent → its model, each agent → each of its tools.
+export function buildEdges(tree: AgentTree): Edge[] {
+  const edges: Edge[] = [edge(INPUT_NODE_ID, HANDLE.out, tree.root.id)];
+  connect(tree.root, edges);
+  return edges;
 }

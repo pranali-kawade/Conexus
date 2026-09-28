@@ -659,3 +659,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   agent one model, and the input feeds one root; (3) no cycles: before adding source → target we walk the
   existing edges from target (depth-first with a stack); if we can reach source, the new edge would close
   a loop.
+
+## T8.3 autoConnect
+- Files: `src/components/canvas/utils/buildNodes.ts` (`buildEdges`)
+- Test: load a saved tree (T8.9) — every node is already wired: input → manager, manager → its model
+  (right side), manager → each worker and tool (bottom → top), and each worker → its own model and tools.
+- What & why: The AgentTree stores relationships by nesting (`children`, `tools`, `model`), not as edges,
+  so edges are generated: Input → root, parent → each child (Bottom "children" handle → Top "in"), each
+  agent → its model, each agent → each tool. Workers have only a Bottom source handle, so their model edge
+  leaves from the bottom. Edge ids are `source->target`, and node ids come from the same helpers as
+  `buildNodes`, so the edges always point at existing nodes. It lives next to `buildNodes` for that reason.
