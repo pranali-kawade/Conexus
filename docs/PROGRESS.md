@@ -111,3 +111,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   eventually hit Atlas's connection limit; `globalThis` survives those reloads. Caching the promise (not
   the finished connection) also means two requests arriving at once share the same connect call. If the
   connection fails, the cache is cleared so the next request retries.
+
+## T2.4 Project schema
+- Files: `src/models/Project.ts`
+- Test: after "+ New Project" (T2.7), the `projects` collection has a document with `name`, `userId`,
+  `createdAt` and `updatedAt`.
+- What & why: A Mongoose schema with `name` (defaults to "Untitled Project") and `userId` (indexed,
+  because every query filters by it). `timestamps: true` makes Mongoose manage `createdAt`/`updatedAt`,
+  which the dashboard sorts by. The `models.Project || model(...)` guard avoids the "Cannot overwrite
+  model" error when Next.js hot-reloads the file. `ProjectDoc` is inferred from the schema, so the type
+  can't drift from the fields.
