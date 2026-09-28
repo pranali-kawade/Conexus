@@ -114,5 +114,5 @@ run and demo the whole app.
 
 ## Progress
 - Month 1: [x] W1  [x] W2  [x] W3  [x] W4
-- Month 2: [x] W5  [ ] W6  [ ] W7  [ ] W8
+- Month 2: [x] W5  [x] W6  [ ] W7  [ ] W8
 - Month 3: [ ] W9  [ ] W10 [ ] W11 [ ] W12

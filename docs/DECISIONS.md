@@ -79,6 +79,10 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   the user sends a chat message (`archivePastDays()` in the stream route): no timers, no background jobs, and
   only on a user action. Days under 500 tokens are left in `daily/` untouched. Archived days disappear from
   the chat panel's history (it reads `daily/` only); their summaries are searchable with `search_memory`.
+- **T6.9** Added `.npmrc` with `legacy-peer-deps=true`. Without it every `npm install` (including a fresh
+  clone) fails on `@langchain/community`'s optional stagehand peer (zod 3 vs our zod 4).
+- **T6.9** Added `serverExternalPackages: ["pdf-parse"]` to `next.config.ts` (pdf-parse's recommended
+  Next.js setup). This couldn't be verified without running the app; see BLOCKERS.md.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

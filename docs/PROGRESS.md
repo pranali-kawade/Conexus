@@ -527,3 +527,18 @@ One entry per task: files changed, how to test it, and what was built and why.
   hash check still applies), then moves the raw file to `memory/archive/`. The chat route calls
   `archivePastDays()` before answering, so each past day is archived once, only as a result of the user
   sending a message; a failure there is logged and doesn't block the chat.
+
+## T6.9 PDF ingestion
+- Files: `src/app/api/rag/upload/route.ts`, `next.config.ts`, `.npmrc`, `package.json` (pdf-parse)
+- Test: with the paperclip (T11.6), or from the browser console:
+  `const f=new FormData(); f.append('projectId','<id>'); f.append('file', <a PDF File>); fetch('/api/rag/upload',{method:'POST',body:f}).then(r=>r.json())`
+  → `{ chunks: N }`. A .txt renamed to .pdf → 400; a 12 MB PDF → 413.
+- What & why: The route reads `multipart/form-data` with `req.formData()`, checks size (max 10 MB, 413),
+  and checks the file is really a PDF: the name ends in `.pdf` and the first bytes are `%PDF-` (a browser's
+  MIME type can't be trusted). LangChain's `PDFLoader` (which uses `pdf-parse`) turns each page into a
+  Document; we keep only `source = file name` as metadata and call `ingestDocuments`, which returns the
+  number of embedded chunks. `next.config.ts` lists `pdf-parse` in `serverExternalPackages` so Next.js
+  doesn't bundle pdf.js (bundling breaks it). `.npmrc` sets `legacy-peer-deps=true` so `npm install` works
+  for everyone despite the optional-peer conflict described for T6.4.
+
+**Week 6 complete.**
