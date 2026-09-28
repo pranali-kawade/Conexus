@@ -241,3 +241,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   `PUT /api/projects/[projectId]`. Enter just blurs the input so the save logic runs in one place. The
   request is skipped if the trimmed name is empty or unchanged. The route validates `{ name }` with Zod
   (trimmed, 1–100 chars) and returns 400 with the Zod message if it's invalid, 404 if the project isn't yours.
+
+## T3.9 Provider in layout
+- Files: `src/store/StoreProvider.tsx`, `src/app/layout.tsx`
+- Test: the dashboard list (T3.4) and rename (T3.8) work — they need the Redux store to be provided.
+- What & why: React-Redux's `<Provider>` makes the store available to every component through hooks.
+  The root layout is a Server Component and can't create client state, so `StoreProvider` is a small
+  `'use client'` wrapper. It creates the store with `useState(makeStore)`: the function runs only on the
+  first render, so re-renders keep the same store instead of making a new empty one.
+
+**Week 3 complete.**
