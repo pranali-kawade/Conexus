@@ -7,15 +7,17 @@ export type ProjectDTO = {
   id: string;
   name: string;
   updatedAt: string;
+  agentTree: unknown; // saved AgentTree JSON, or null. The dashboard list leaves it out (null).
 };
 
-type ProjectRecord = { _id: unknown; name: string; updatedAt: Date };
+type ProjectRecord = { _id: unknown; name: string; updatedAt: Date; agentTree?: unknown };
 
 function toDTO(doc: ProjectRecord): ProjectDTO {
   return {
     id: String(doc._id),
     name: doc.name,
     updatedAt: doc.updatedAt.toISOString(),
+    agentTree: doc.agentTree ?? null,
   };
 }
 
@@ -40,7 +42,12 @@ export class ProjectService {
 
   async getProjects(userId: string, skip: number, limit: number): Promise<ProjectDTO[]> {
     await connectDB();
-    const projects = await Project.find({ userId }).sort({ updatedAt: -1 }).skip(skip).limit(limit).lean();
+    // The list doesn't need the (possibly large) agentTree, so it isn't loaded.
+    const projects = await Project.find({ userId }, { agentTree: 0 })
+      .sort({ updatedAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean();
     return projects.map(toDTO);
   }
 

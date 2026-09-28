@@ -635,3 +635,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   wrapped in a `ReactFlowProvider`. The tool list is static for now; T11.8 switches it to the registry.
 
 **Week 7 complete.**
+
+## T8.1 AgentTree schema
+- Files: `src/lib/agentTree/schema.ts` (written in T7.8), `src/models/Project.ts`, `src/services/ProjectService.ts`
+- Test: `GET /api/projects/<id>` now includes `agentTree: null` for a new project; after saving (T8.5) it
+  contains the tree.
+- What & why: The Zod schema is exactly the shape in the task: an `AgentNode` with id, type
+  (agent/subagent), name, description, instructions, model `{ provider, name }`, `tools` (names) and
+  `children` (more AgentNodes), plus an optional `position`; and `AgentTree = { root, version: 1 }`.
+  Because `children` contains AgentNodes, the schema refers to itself; Zod 4 supports that with a getter.
+  The TypeScript types are inferred from the schema so they can't drift. The Project model gets
+  `agentTree` as `Mixed` (MongoDB stores any JSON); correctness is enforced by Zod before saving. The
+  dashboard list query skips `agentTree` so it stays small.
