@@ -483,3 +483,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   LangChain's `BM25Retriever` is available in `@langchain/community`, so we use it instead of writing
   our own. `bm25Search(projectId, query, k)` loads the project's parent chunks from MongoDB when a
   search happens and ranks them. It runs in memory, with no API call.
+
+## T6.5 Contextual compression
+- Files: `src/lib/rag/compress.ts`
+- Test: ask a question about a long uploaded PDF — when more than 3 passages are found, the server logs
+  `[llm] compress ... docs=N` once and the answer is based on the trimmed passages. With 3 or fewer, no
+  compress line appears.
+- What & why: Retrieved parent chunks are ~2000 characters each, and most of each chunk is usually
+  unrelated to the question. `compress(query, docs)` sends all documents, numbered, in *one* small-model
+  call and asks for only the relevant sentences under `### <number>` headings; we split the reply back
+  per document and drop the empty ones. It is skipped entirely for 3 or fewer docs (not worth the call).
+  If the call fails or the model ignores the format, the original documents are used.
