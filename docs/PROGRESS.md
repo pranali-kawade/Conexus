@@ -599,3 +599,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   small colored badge with the type label, and a lucide icon, so the node types can be told apart at a
   glance, even in the minimap. React Flow passes `selected` to every custom node; we use it to draw a
   `ring-2` highlight. No theme system, as the task says.
+
+## T7.7 getCenteredRandomPosition
+- Files: `src/components/canvas/utils/position.ts`
+- Test: used by the right panel's add buttons (T7.9): pan/zoom anywhere, click "Agent" three times — the
+  new nodes appear near the middle of what you're looking at, slightly scattered, not stacked.
+- What & why: Screen pixels and canvas ("flow") coordinates differ once you pan or zoom. The function
+  takes the canvas element's on-screen centre and converts it with React Flow's `screenToFlowPosition`,
+  then adds a random offset of up to ±80px on each axis. Without the offset, several new nodes would land
+  exactly on top of each other and look like one.
