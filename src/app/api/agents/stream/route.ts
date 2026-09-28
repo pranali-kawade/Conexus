@@ -1,5 +1,7 @@
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { assemble } from "@/agent/memory/ContextAssembler";
 import { withAuth } from "@/lib/api/withAuth";
 import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { appendMessage } from "@/lib/chatHistory";
@@ -31,6 +33,8 @@ export const POST = withHeaderHandler(
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
     }
 
+    // Build the system prompt before logging the new message, so it isn't in "today's log" twice.
+    const systemPrompt = await assemble({ projectId, userMessage: message });
     await appendMessage(projectId, "user", message);
 
     const model = getSmallModel();
@@ -48,7 +52,7 @@ export const POST = withHeaderHandler(
         const filter = createStreamFilter();
 
         try {
-          const chunks = await model.stream(message);
+          const chunks = await model.stream([new SystemMessage(systemPrompt), new HumanMessage(message)]);
           let tokensUsed: number | undefined;
           for await (const chunk of chunks) {
             if (chunk.text) {

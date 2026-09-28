@@ -406,3 +406,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   `read_file` now takes optional `offset` (first line, default 0) and `limit` (default 200, max 1000),
   returns only those lines, and ends with a note like `[lines 0-200 of 1340]` so the agent knows there is
   more and where to continue. The defaults live in the Zod schema, so the model can simply leave them out.
+
+## T5.7 ContextAssembler
+- Files: `src/agent/memory/ContextAssembler.ts`, `src/app/api/agents/stream/route.ts`
+- Test: tell the chat "my name is Asha", then in a new message ask "what's my name?" — it answers from
+  today's log.
+- What & why: `assemble({ projectId, userMessage })` returns the system prompt built in a fixed order:
+  (1) base instructions, (2) `Memory.md`, the long-lived profile/summary, (3) relevant memory — for now
+  today's log; the RAG results join this layer in Week 6. General rules come first and the most specific,
+  recent context last. The order is hard-coded on purpose (the task says not to make it configurable).
+  The chat route now sends `[SystemMessage(assembled), HumanMessage(message)]`, and assembles *before*
+  logging the new message so it doesn't appear twice.
