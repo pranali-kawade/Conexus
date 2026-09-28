@@ -231,3 +231,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   project looks exactly like a missing one: 404, so ids of other users' projects can't be probed. The
   Workspace loads the project with `makeHttpRequest` on mount and shows the API's "Project not found"
   message when the request fails.
+
+## T3.8 Rename on blur
+- Files: `src/app/api/projects/[projectId]/route.ts` (PUT), `src/components/workspace/ProjectNameInput.tsx`,
+  `src/components/workspace/Workspace.tsx`
+- Test: on a workflow page, click the name, type a new one, press Enter (or click elsewhere), reload —
+  the new name stays. Clearing the name and blurring puts the old name back without a request.
+- What & why: The header name is a plain `<input>`. On blur it dispatches `updateProjectName`, which calls
+  `PUT /api/projects/[projectId]`. Enter just blurs the input so the save logic runs in one place. The
+  request is skipped if the trimmed name is empty or unchanged. The route validates `{ name }` with Zod
+  (trimmed, 1–100 chars) and returns 400 with the Zod message if it's invalid, 404 if the project isn't yours.

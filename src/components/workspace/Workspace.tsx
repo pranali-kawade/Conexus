@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import ProjectNameInput from "@/components/workspace/ProjectNameInput";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import type { ProjectDTO } from "@/services/ProjectService";
 
@@ -56,7 +57,15 @@ export default function Workspace({ projectId }: { projectId: string }) {
   return (
     <div className="flex h-[calc(100vh-3.5rem)] flex-col">
       <div className="flex h-12 shrink-0 items-center border-b px-4">
-        <h2 className="font-medium">{project ? project.name : "Loading..."}</h2>
+        {project ? (
+          <ProjectNameInput
+            id={project.id}
+            savedName={project.name}
+            onSaved={(name) => setProject({ ...project, name })}
+          />
+        ) : (
+          <span className="px-2 text-muted-foreground">Loading...</span>
+        )}
       </div>
 
       <div className="flex min-h-0 flex-1">
