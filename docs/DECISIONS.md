@@ -28,3 +28,7 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T3.2** The "creating" state for the New Project button (T3.5) is local component state, not a slice
   field, so the slice state stays exactly `{ items, isPending, error, hasMore }` as the task says.
   `isPending` is only for loading the list.
+- **T3.3** `hasMore` is computed by asking the database for `limit + 1` projects: if the extra one exists,
+  there is another page. This avoids a separate `countDocuments` query.
+- **T3.3** The "Load more" button is added together with the Redux-driven list in T3.4, because the
+  dashboard still used the hard-coded array during T3.3.

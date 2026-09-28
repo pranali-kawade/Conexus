@@ -185,3 +185,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   `updateProjectName({ id, name })`. Each has pending/fulfilled/rejected handlers: pending clears the error
   (and sets `isPending` for the list), fulfilled stores the result, rejected saves the error message.
   The first page replaces `items` and later pages are appended, which makes "Load more" work.
+
+## T3.3 Pagination with skip/limit
+- Files: `src/app/api/projects/route.ts`, `package.json` (zod)
+- Test: `GET /api/projects?skip=0&limit=12` returns `{ projects, hasMore }`, newest first; `limit=500` is
+  capped to 50; `skip=-1` returns 400. On the dashboard (after T3.4), "Load more" appears when `hasMore` is true.
+- What & why: Offset pagination: `skip` says how many projects to jump over and `limit` how many to return.
+  Zod parses the query strings into numbers with defaults (0 and 12) and rejects bad values with a 400.
+  `limit` is capped at 50 so one request can't load everything. Sorting by `updatedAt` descending (in
+  ProjectService) puts recently edited projects first. We fetch `limit + 1` rows to know if more exist.
