@@ -417,3 +417,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   recent context last. The order is hard-coded on purpose (the task says not to make it configurable).
   The chat route now sends `[SystemMessage(assembled), HumanMessage(message)]`, and assembles *before*
   logging the new message so it doesn't appear twice.
+
+## T5.8 toolMonitoringMiddleware
+- Files: `src/agent/middleware/toolMonitoring.ts`
+- Test: once agents use tools (Week 9), the server console prints
+  `[tool] start write_file args={...}` and then `[tool] end write_file ok in 12ms` for each call.
+- What & why: LangChain v1 agents (`createAgent`) accept middleware. We checked the installed
+  `langchain` types: `createMiddleware({ name, wrapToolCall })` gets each tool call `request` and a
+  `handler` that actually runs the tool. We log the tool name and arguments, run it, then log how long it
+  took and whether it succeeded or threw. Being middleware, it works for every tool without changing
+  the tools. In Week 10 the same hook also emits Socket.io events.
