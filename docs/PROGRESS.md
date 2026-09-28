@@ -203,3 +203,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   `fetchProjects({ skip: 0, limit: 12 })` once on mount and renders `items` from the Redux store as
   `ProjectCard`s. "Load more" dispatches the next page with `skip = items.length`, and the slice appends
   it. The dashboard page itself stays a server component that just lays out the header and the list.
+
+## T3.5 Loading indicators
+- Files: `src/components/dashboard/ProjectList.tsx`, `src/components/dashboard/NewProjectButton.tsx`
+- Test: reload `/dashboard` — gray skeleton cards pulse until projects load. Click "+ New Project" quickly
+  twice — the button turns into a spinner and is disabled, and only one project is created.
+- What & why: While `isPending` is true the grid shows four shadcn `Skeleton` cards (after any cards already
+  loaded, so "Load more" also shows them). The New Project button now dispatches the `createProject` thunk.
+  It sets a local `isCreating` flag first, which disables the button and swaps the Plus icon for a spinning
+  `Loader2`; the flag stays on until the page navigates away (or resets on error).

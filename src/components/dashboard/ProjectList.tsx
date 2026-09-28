@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import ProjectCard from "@/components/dashboard/ProjectCard";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { fetchProjects } from "@/store/slices/projectSlice";
 
@@ -24,6 +25,8 @@ export default function ProjectList() {
         {items.map((project) => (
           <ProjectCard key={project.id} id={project.id} name={project.name} updatedAt={project.updatedAt} />
         ))}
+        {isPending &&
+          Array.from({ length: 4 }, (_, i) => <Skeleton key={`skeleton-${i}`} className="h-[88px] rounded-xl" />)}
       </div>
 
       {!isPending && items.length === 0 && !error && (
