@@ -260,3 +260,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   `maxRetries: 1` (LangChain's default of 6 retries would burn free-tier quota), a `maxTokens` cap
   (`MAX_TOKENS`: chat 1024, summary 512, AgentTree 4096) and a low temperature. `getSmallModel()` and
   `getLargeModel()` pick the cheap and the large model from env. There is no mock model.
+
+## T4.2 SSE endpoint
+- Files: `src/app/api/agents/stream/route.ts`
+- Test: from the browser console on a logged-in page:
+  `fetch('/api/agents/stream',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({projectId:'<id>',message:'hi'})})`
+  — the Network tab shows `data: {"type":"token",...}` lines arriving, then `data: {"type":"done"}`.
+- What & why: Server-Sent Events let the server push the answer word by word over one normal HTTP response.
+  The route validates `{ projectId, message }` with Zod, checks the project is the user's, then returns a
+  `ReadableStream`. Inside it, `model.stream()` yields chunks and each one is written as
+  `data: {"type":"token","content":"..."}\n\n`; the blank line ends one event. A final `done` event (or an
+  `error` event if the model fails) tells the browser to stop. `Content-Type: text/event-stream` and
+  `Cache-Control: no-cache` stop proxies from buffering the stream.
