@@ -20,3 +20,11 @@ One entry per task: files changed, how to test it, and what was built and why.
 - What & why: `tsconfig.json` maps `@/*` to `./src/*` (create-next-app set this up). With the alias,
   imports look like `@/components/ui/button` instead of long `../../..` chains, which stay correct when
   files move. The root layout now imports its CSS through the alias to prove it resolves.
+
+## T1.3 Tailwind + shadcn/ui
+- Files: `components.json`, `src/app/globals.css`, `src/lib/utils.ts`, `src/components/ui/{button,input,card,avatar,dropdown-menu,skeleton}.tsx`, `src/app/(private)/dashboard/page.tsx`, `package.json`
+- Test: open `/dashboard` — a styled shadcn "New Project" button shows under the heading.
+- What & why: Tailwind v4 came with create-next-app. `npx shadcn init` set up the design tokens (CSS
+  variables in `globals.css`) and `components.json`, then we added only the six components the task lists.
+  shadcn copies component source into `src/components/ui`, so we own and can read the code, rather than
+  importing a black-box UI library. The dashboard renders a Button to prove it works.

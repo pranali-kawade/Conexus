@@ -10,3 +10,7 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T1.1** `.gitignore` ignores `/workspace/` (runtime agent files per project) and un-ignores `.env.example`.
 - **T1.1** `.gitignore` excludes `docs/*.pdf` (one is 228 MB, over GitHub's 100 MB file limit) and
   `.claude/settings.local.json` (personal permission settings).
+- **T1.3** `shadcn init` (radix base, neutral colors) added its own dependencies: `radix-ui`,
+  `class-variance-authority`, `cn` (shadcn's class merger, replaces clsx + tailwind-merge),
+  `tw-animate-css`, `shadcn` (for its Tailwind CSS file) and `lucide-react`. These count as
+  "shadcn/ui + its radix deps". The generated `.dark` CSS variables are left as generated; there is no toggle.
