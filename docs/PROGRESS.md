@@ -427,3 +427,17 @@ One entry per task: files changed, how to test it, and what was built and why.
   `handler` that actually runs the tool. We log the tool name and arguments, run it, then log how long it
   took and whether it succeeded or threw. Being middleware, it works for every tool without changing
   the tools. In Week 10 the same hook also emits Socket.io events.
+
+## T5.9 Token estimate + summarize at 8k
+- Files: `src/agent/utils/tokens.ts`, `src/agent/memory/ContextAssembler.ts`, `src/agent/memory/MemoryManager.ts`
+- Test: have a long chat in one day (roughly 30 KB of text). On the next message the server logs
+  `[llm] summarize-log ...`, `memory/Memory.md` gets a `### Summary` section, and today's log keeps only
+  the 6 newest entries.
+- What & why: `estimateTokens(text)` = UTF-8 bytes ÷ 4, a common rule of thumb, so no tokenizer package is
+  needed. `assemble()` builds the prompt; if it's over 8000 tokens it summarizes every entry of today's
+  log except the newest 6 with the *small* model (max 512 output tokens), appends the summary to
+  `Memory.md`, rewrites today's file with just the recent entries, and rebuilds the prompt. This runs at
+  most once per message, only when the user sends something, so the context stays bounded without extra
+  LLM calls.
+
+**Week 5 complete.**

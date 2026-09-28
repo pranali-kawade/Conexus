@@ -42,6 +42,12 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **T4.7** `chatSlice` has one extra reducer, `setStreaming(boolean)`, because nothing else could change
   `isStreaming`. The chat UI lives in a new `src/components/chat/ChatPanel.tsx` so `Workspace.tsx` stays
   about layout.
+- **T5.1/T5.2** Tools are shared objects (the T11.8 registry is a plain `Record<string, StructuredTool>`), so
+  they get the project from the LangChain run config: `invoke(..., { configurable: { projectId } })`.
+  `getWorkspaceRoot` also rejects a `projectId` that isn't a 24-hex ObjectId.
+- **T5.9** After summarizing, the older entries are removed from today's `.md` file, so the chat panel
+  (which reads the daily files) no longer shows them after a reload; their content lives on as the
+  summary in `Memory.md`. The newest 6 entries are always kept word for word.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

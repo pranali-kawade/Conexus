@@ -44,6 +44,24 @@ export class MemoryManager {
     return readOrEmpty(this.memoryFilePath);
   }
 
+  async appendToMemoryFile(text: string): Promise<void> {
+    try {
+      await fs.mkdir(this.memoryDir, { recursive: true });
+      await fs.appendFile(this.memoryFilePath, `${text.trim()}\n\n`, "utf8");
+    } catch (error) {
+      throw new Error(`Could not update Memory.md: ${(error as Error).message}`);
+    }
+  }
+
+  // Replaces today's log (used after the older part has been summarized into Memory.md).
+  async replaceTodayLog(text: string): Promise<void> {
+    try {
+      await fs.writeFile(this.dailyFile(toDateStamp(new Date())), text, "utf8");
+    } catch (error) {
+      throw new Error(`Could not rewrite today's log: ${(error as Error).message}`);
+    }
+  }
+
   // Moves memory/daily/<date>.md into memory/archive/. `date` is "YYYY-MM-DD".
   async archiveDay(date: string): Promise<void> {
     const archiveDir = path.join(this.memoryDir, "archive");
