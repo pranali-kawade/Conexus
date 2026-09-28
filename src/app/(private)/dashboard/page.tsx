@@ -1,12 +1,5 @@
-import ProjectCard from "@/components/dashboard/ProjectCard";
 import NewProjectButton from "@/components/dashboard/NewProjectButton";
-
-const projects = [
-  { id: "1", name: "Invoice Mailer", updatedAt: "2026-09-28T10:00:00.000Z" },
-  { id: "2", name: "Meeting Scheduler", updatedAt: "2026-09-27T15:30:00.000Z" },
-  { id: "3", name: "PDF Q&A Bot", updatedAt: "2026-09-25T09:10:00.000Z" },
-  { id: "4", name: "Sales Sheet Logger", updatedAt: "2026-09-20T18:45:00.000Z" },
-];
+import ProjectList from "@/components/dashboard/ProjectList";
 
 export default function DashboardPage() {
   return (
@@ -15,11 +8,7 @@ export default function DashboardPage() {
         <h1 className="text-2xl font-semibold">My Projects</h1>
         <NewProjectButton />
       </div>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {projects.map((project) => (
-          <ProjectCard key={project.id} {...project} />
-        ))}
-      </div>
+      <ProjectList />
     </div>
   );
 }

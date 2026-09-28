@@ -194,3 +194,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   Zod parses the query strings into numbers with defaults (0 and 12) and rejects bad values with a 400.
   `limit` is capped at 50 so one request can't load everything. Sorting by `updatedAt` descending (in
   ProjectService) puts recently edited projects first. We fetch `limit + 1` rows to know if more exist.
+
+## T3.4 Cards from Redux
+- Files: `src/components/dashboard/ProjectList.tsx`, `src/app/(private)/dashboard/page.tsx`
+- Test: `/dashboard` lists your real projects (newest first). With more than 12 projects, "Load more"
+  appends the next 12.
+- What & why: The hard-coded array is gone. `ProjectList` is a client component that dispatches
+  `fetchProjects({ skip: 0, limit: 12 })` once on mount and renders `items` from the Redux store as
+  `ProjectCard`s. "Load more" dispatches the next page with `skip = items.length`, and the slice appends
+  it. The dashboard page itself stays a server component that just lays out the header and the list.

@@ -1,0 +1,46 @@
+"use client";
+
+import { useEffect } from "react";
+import ProjectCard from "@/components/dashboard/ProjectCard";
+import { Button } from "@/components/ui/button";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { fetchProjects } from "@/store/slices/projectSlice";
+
+const PAGE_SIZE = 12;
+
+export default function ProjectList() {
+  const dispatch = useAppDispatch();
+  const { items, isPending, error, hasMore } = useAppSelector((state) => state.projects);
+
+  useEffect(() => {
+    dispatch(fetchProjects({ skip: 0, limit: PAGE_SIZE }));
+  }, [dispatch]);
+
+  return (
+    <div>
+      {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {items.map((project) => (
+          <ProjectCard key={project.id} id={project.id} name={project.name} updatedAt={project.updatedAt} />
+        ))}
+      </div>
+
+      {!isPending && items.length === 0 && !error && (
+        <p className="text-sm text-muted-foreground">No projects yet. Create your first one.</p>
+      )}
+
+      {hasMore && (
+        <div className="mt-6 flex justify-center">
+          <Button
+            variant="outline"
+            disabled={isPending}
+            onClick={() => dispatch(fetchProjects({ skip: items.length, limit: PAGE_SIZE }))}
+          >
+            Load more
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
