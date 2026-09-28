@@ -705,3 +705,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   clicking or measuring). `onConnect` is new: it adds the dragged edge with React Flow's `addEdge` (only
   edges that passed `isValidConnection` get here). Adding and editing nodes also mark the tree dirty.
   A successful save clears the flag. There is no autosave, as the task says.
+
+## T8.7 Handle-direction rules
+- Files: `src/lib/agentTree/isValidConnection.ts`
+- Test: drag from a manager's *bottom* handle to a model node — refused; from its *right* handle — works.
+  Drag from the input to anything but an agent's left handle — refused.
+- What & why: Checking node types alone would still allow odd wiring, like a manager's model attached
+  to its bottom handle. So besides the type table, every new edge must end on the target's `in` handle
+  (the only target handle each node has, e.g. Top for Tools) and start from the expected source handle:
+  Input → `out` (Right), Agent → Model → `model` (Right), everything else → `children` (Bottom). These are
+  the same handles `buildEdges` uses, so drawn and generated edges look identical.

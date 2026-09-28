@@ -1,5 +1,5 @@
 import type { Connection, Edge } from "@xyflow/react";
-import type { FlowNode } from "@/components/canvas/types";
+import { HANDLE, type FlowNode } from "@/components/canvas/types";
 
 type NodeType = FlowNode["type"];
 
@@ -10,6 +10,14 @@ const ALLOWED: Partial<Record<NodeType, NodeType[]>> = {
   agent: ["subagent", "model", "tool"],
   subagent: ["model", "tool"],
 };
+
+// Which source handle an edge must start from:
+//   Input → Agent: Right "out" · Agent → Model: Right "model" · everything else: Bottom "children".
+function expectedSourceHandle(source: NodeType, target: NodeType): string {
+  if (source === "inputNode") return HANDLE.out;
+  if (source === "agent" && target === "model") return HANDLE.model;
+  return HANDLE.children;
+}
 
 // True if `from` can already reach `to` by following edges, i.e. adding to → from would close a loop.
 function reaches(from: string, to: string, edges: Edge[]): boolean {
@@ -34,6 +42,11 @@ export function isValidConnection(connection: Connection | Edge, nodes: FlowNode
 
   // 1. Node-type rules.
   if (!ALLOWED[source.type]?.includes(target.type)) return false;
+
+  // 1b. Handle-direction rules: every edge must end on the target's "in" handle (e.g. a Tool only
+  // accepts its Top handle), and leave from the right source handle.
+  if (connection.targetHandle !== HANDLE.in) return false;
+  if (connection.sourceHandle !== expectedSourceHandle(source.type, target.type)) return false;
 
   // 2. It must stay a tree: every node has at most one parent...
   if (edges.some((e) => e.target === target.id)) return false;
