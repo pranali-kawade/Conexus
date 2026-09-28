@@ -473,3 +473,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   `metadata.parentId` (plus `source`). That id is the link between the two databases: vector search
   returns children, and their `parentId`s tell us which MongoDB parents to load. UUIDs are generated in
   our code, so the link exists before either database write happens.
+
+## T6.4 BM25
+- Files: `src/lib/rag/bm25.ts`, `package.json` (`@langchain/community`)
+- Test: upload a PDF containing an unusual word or code (e.g. an invoice number), ask about that exact
+  code in Execution (T12.3) — the passage is found even when vector search ranks it low.
+- What & why: BM25 is the classic keyword-ranking formula used by search engines: it scores documents by
+  how often the query's words appear, giving more weight to rare words and less to very long documents.
+  LangChain's `BM25Retriever` is available in `@langchain/community`, so we use it instead of writing
+  our own. `bm25Search(projectId, query, k)` loads the project's parent chunks from MongoDB when a
+  search happens and ranks them. It runs in memory, with no API call.
