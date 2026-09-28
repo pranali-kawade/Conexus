@@ -1035,3 +1035,18 @@ One entry per task: files changed, how to test it, and what was built and why.
   from the factory like every other model (`maxRetries: 1`, 512-token cap). It is always a Fireworks model
   because Cerebras doesn't host vision models. The tool returns plain text, so any agent (even one on a
   text-only model) can "see" images through it.
+
+## T11.8 Tool registry
+- Files: `src/agent/tools/registry.ts`, `src/agent/tools/toolNames.ts`, `src/lib/agentTree/schema.ts`,
+  `src/lib/agentTree/treeFromCanvas.ts`, `src/agent/executeTree.ts`, `src/agent/graph.ts`,
+  `src/components/canvas/RightPanel.tsx`
+- Test: the right panel lists exactly the 13 registered tools. Saving a tree whose agent lists
+  `"fly_to_moon"` is rejected with a Zod message listing the allowed names (also T12.6).
+- What & why: `TOOL_REGISTRY: Record<ToolName, StructuredTool>` maps every tool name to its LangChain tool:
+  search_memory, chat_pdf, read_image, web_search, send_email, create_event, sheet_insert_row,
+  sheet_read_rows and the fs tools. The registry imports server-only code, so the names also live in a tiny
+  client-safe `TOOL_NAMES` list, and the registry's type forces the two to match exactly (a missing or
+  extra tool is a TypeScript error). Everything reads from that one source: the schema (`tools` is now
+  `z.enum(TOOL_NAMES)`), the right panel's list, the builder's prompt, `treeFromCanvas` (a clear error for an
+  unknown tool node), and the executor, which now looks tools up in `TOOL_REGISTRY` instead of its own
+  temporary list.

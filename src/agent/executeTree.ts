@@ -2,8 +2,7 @@ import { tool, type StructuredToolInterface } from "@langchain/core/tools";
 import { createAgent } from "langchain";
 import { z } from "zod";
 import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
-import { appendFileTool, globFilesTool, grepFilesTool, readFileTool, writeFileTool } from "@/agent/tools/fs";
-import { searchMemoryTool } from "@/agent/tools/rag";
+import { TOOL_REGISTRY } from "@/agent/tools/registry";
 import { getProjectId } from "@/agent/workspace";
 import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
 import { ANSWER_TAG, getModel, MAX_TOKENS } from "@/lib/llm/factory";
@@ -12,16 +11,6 @@ import { emitToProject } from "@/lib/socket";
 
 // Sub-agents deeper than this are not reachable (root = 0).
 const MAX_DEPTH = 2;
-
-// Tools a saved tree can use, by name.
-export const AVAILABLE_TOOLS: Record<string, StructuredToolInterface> = {
-  search_memory: searchMemoryTool,
-  write_file: writeFileTool,
-  read_file: readFileTool,
-  append_file: appendFileTool,
-  glob_files: globFilesTool,
-  grep_files: grepFilesTool,
-};
 
 // "Weather Researcher" → "ask_weather_researcher" (tool names allow only letters, digits, _ and -).
 function delegateToolName(name: string, used: Set<string>): string {
@@ -62,12 +51,8 @@ function delegateTool(child: AgentNode, depth: number, toolName: string): Struct
 // One AgentTree node → a LangChain agent with that node's model, instructions and tools, plus one
 // delegate tool per child. Only the root's model is tagged as the answer, so only its tokens stream.
 function buildAgent(node: AgentNode, depth: number, isRoot: boolean) {
-  const tools: StructuredToolInterface[] = [];
-  for (const name of node.tools) {
-    const found = AVAILABLE_TOOLS[name];
-    if (found) tools.push(found);
-    else console.warn(`[execute] agent "${node.name}" lists unknown tool "${name}"; skipped`);
-  }
+  // The schema only allows registered tool names, so every name is in the registry.
+  const tools: StructuredToolInterface[] = [...new Set(node.tools)].map((name) => TOOL_REGISTRY[name]);
 
   if (depth < MAX_DEPTH) {
     const used = new Set<string>();

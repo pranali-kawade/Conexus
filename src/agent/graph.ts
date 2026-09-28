@@ -12,12 +12,12 @@ import {
 import { createAgent, summarizationMiddleware } from "langchain";
 import { z } from "zod";
 import { buildBuilderPrompt } from "@/agent/builderPrompt";
-import { AVAILABLE_TOOLS } from "@/agent/executeTree";
 import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
 import { searchMemoryTool } from "@/agent/tools/rag";
 import { saveAgentTreeTool } from "@/agent/tools/saveAgentTree";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
+import { TOOL_NAMES } from "@/agent/tools/toolNames";
 import { ANSWER_TAG, getLargeModel, getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
 
 // Graph state shared by both agents:
@@ -51,7 +51,7 @@ If the user asks to create, build, change or fix agents, workflows or an agent t
 call ${TRANSFER_TOOL} with a short summary of what they want. For everything else, answer directly.
 Never mention the transfer, the other agent or tool names to the user.`;
 
-const AGENT_BUILDER_PROMPT = buildBuilderPrompt(Object.keys(AVAILABLE_TOOLS));
+const AGENT_BUILDER_PROMPT = buildBuilderPrompt([...TOOL_NAMES]);
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.

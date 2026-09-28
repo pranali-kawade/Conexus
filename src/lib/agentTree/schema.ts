@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { TOOL_NAMES } from "@/agent/tools/toolNames";
 
 // One agent in the tree. `children` are its sub-agents, so the schema refers to itself; Zod 4 handles
 // that recursion with a getter.
@@ -12,7 +13,7 @@ export const agentNodeSchema = z.object({
     provider: z.enum(["fireworks", "cerebras"]),
     name: z.string(),
   }),
-  tools: z.array(z.string()), // names from the tool registry
+  tools: z.array(z.enum(TOOL_NAMES)), // names from the tool registry; anything else is rejected
   get children() {
     return z.array(agentNodeSchema); // sub-agents
   },

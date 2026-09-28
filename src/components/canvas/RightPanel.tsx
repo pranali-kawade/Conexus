@@ -4,24 +4,8 @@ import { useState } from "react";
 import { Bot, Search, Users, Wrench } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { TOOL_NAMES } from "@/agent/tools/toolNames";
 import type { AgentFlowNode, AgentNodeData, SubAgentFlowNode } from "@/components/canvas/types";
-
-// Static for now; Week 11 reads this list from the tool registry.
-const TOOL_NAMES = [
-  "search_memory",
-  "chat_pdf",
-  "read_image",
-  "web_search",
-  "send_email",
-  "create_event",
-  "sheet_insert_row",
-  "sheet_read_rows",
-  "write_file",
-  "read_file",
-  "append_file",
-  "glob_files",
-  "grep_files",
-];
 
 type Props = {
   selected: AgentFlowNode | SubAgentFlowNode | null;

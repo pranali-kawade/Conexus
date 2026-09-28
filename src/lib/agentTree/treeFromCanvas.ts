@@ -1,4 +1,5 @@
 import type { Edge } from "@xyflow/react";
+import { isToolName, type ToolName } from "@/agent/tools/toolNames";
 import type { FlowNode } from "@/components/canvas/types";
 import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
 
@@ -26,15 +27,20 @@ export function treeFromCanvas(nodes: FlowNode[], edges: Edge[]): AgentTree {
     visited.add(id);
 
     let model = DEFAULT_MODEL;
-    const tools: string[] = [];
+    const tools: ToolName[] = [];
     const children: AgentNode[] = [];
 
     for (const e of edges.filter((edge) => edge.source === id)) {
       const target = byId.get(e.target);
       if (!target || visited.has(target.id)) continue;
-      if (target.type === "model") model = { provider: target.data.provider, name: target.data.name };
-      else if (target.type === "tool") tools.push(target.data.name);
-      else if (target.type === "agent" || target.type === "subagent") children.push(build(target.id));
+      if (target.type === "model") {
+        model = { provider: target.data.provider, name: target.data.name };
+      } else if (target.type === "tool") {
+        if (!isToolName(target.data.name)) throw new Error(`"${target.data.name}" is not a registered tool.`);
+        tools.push(target.data.name);
+      } else if (target.type === "agent" || target.type === "subagent") {
+        children.push(build(target.id));
+      }
     }
 
     return {
