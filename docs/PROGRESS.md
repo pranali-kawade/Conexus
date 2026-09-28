@@ -221,3 +221,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   minute → "just now", under an hour → minutes, under a day → hours, otherwise the date formatted with
   the built-in `Intl.DateTimeFormat` (month short, day, year). No date library is needed for this. The
   formatter is created once at module level because building one is slower than using it.
+
+## T3.7 /workflows/[projectId] route
+- Files: `src/app/api/projects/[projectId]/route.ts`, `src/components/workspace/Workspace.tsx`
+- Test: open one of your projects — its name appears in the header bar above the chat and canvas. Open
+  `/workflows/abc` or another user's project id — the page says "Project not found".
+- What & why: The API route reads `projectId` from `ctx.params` (a Promise in Next 16) and asks
+  `ProjectService.getProject(id, user.id)`. Because the query also filters by `userId`, someone else's
+  project looks exactly like a missing one: 404, so ids of other users' projects can't be probed. The
+  Workspace loads the project with `makeHttpRequest` on mount and shows the API's "Project not found"
+  message when the request fails.
