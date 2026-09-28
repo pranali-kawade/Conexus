@@ -150,3 +150,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   create projects and errors become JSON. It asks `ProjectService` to create a project owned by
   `user.id` and returns `{ id }` with status 201 ("Created"). The button is a small client component
   (the dashboard page stays a server component) that posts, then navigates to the new project.
+
+## T2.8 Offline access / refresh tokens
+- Files: `src/lib/auth.ts`
+- Test: sign out, sign in again; the user's document in the MongoDB `account` collection has a `refreshToken`.
+- What & why: By default Google gives only a short-lived access token (about 1 hour). `accessType: 'offline'`
+  asks for a refresh token too, which Better Auth saves in the `account` collection. Google normally only
+  sends the refresh token the first time a user agrees, so `prompt: 'consent'` shows the consent screen on
+  each login and makes sure we always get one. Week 11's Google tools use it.

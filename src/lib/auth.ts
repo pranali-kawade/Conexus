@@ -17,6 +17,11 @@ export const auth = betterAuth({
     google: {
       clientId: process.env.GOOGLE_CLIENT_ID as string,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
+      // Ask Google for a refresh token (stored in the `account` collection) so the agents can call
+      // Gmail/Sheets/Calendar later without the user being online. `consent` makes Google return it
+      // on every login, not only the first one.
+      accessType: "offline",
+      prompt: "consent",
     },
   },
 });
