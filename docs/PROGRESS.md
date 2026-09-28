@@ -1,0 +1,15 @@
+# Progress
+
+One entry per task: files changed, how to test it, and what was built and why.
+
+## T1.1 Project init + route groups
+- Files: `package.json`, `tsconfig.json`, `eslint.config.mjs`, `next.config.ts`, `postcss.config.mjs`,
+  `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/(public)/login/page.tsx`,
+  `src/app/(private)/layout.tsx`, `src/app/(private)/dashboard/page.tsx`,
+  `src/app/(private)/workflows/[projectId]/page.tsx`, `.gitignore`, `docs/DECISIONS.md`
+- Test: `npm run dev`, then open `/login`, `/dashboard` and `/workflows/abc` — each renders its heading.
+- What & why: Created the Next.js 16 App Router project (TypeScript, `src/`, ESLint, Tailwind) with
+  create-next-app. Two route groups split the app: `(public)` for pages anyone can see (login) and
+  `(private)` for pages that will need a session (dashboard, workflows). Route groups in parentheses don't
+  appear in the URL. The workflow page reads `projectId` from `params`, which is a Promise in Next 16,
+  so the page is `async` and awaits it. `/` redirects to `/dashboard`.
