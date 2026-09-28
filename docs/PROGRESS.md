@@ -121,3 +121,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   which the dashboard sorts by. The `models.Project || model(...)` guard avoids the "Cannot overwrite
   model" error when Next.js hot-reloads the file. `ProjectDoc` is inferred from the schema, so the type
   can't drift from the fields.
+
+## T2.5 ProjectService singleton
+- Files: `src/services/ProjectService.ts`
+- Test: used by the API routes from T2.7 onward; creating, listing, opening and renaming projects all go through it.
+- What & why: All project database code lives in one class. The constructor is private and
+  `getInstance()` always returns the same object, so there is one shared service (the Singleton pattern the
+  Book of Work asks for). Every method calls `connectDB()` first and filters by `userId`, so a user can
+  never read or change another user's project. Results are converted to a plain `ProjectDTO`
+  (`id`, `name`, `updatedAt` as a string) that can be sent as JSON. A malformed id returns `null`
+  instead of crashing with a Mongoose CastError.
