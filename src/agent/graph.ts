@@ -13,6 +13,7 @@ import { createAgent, summarizationMiddleware } from "langchain";
 import { z } from "zod";
 import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
 import { searchMemoryTool } from "@/agent/tools/rag";
+import { saveAgentTreeTool } from "@/agent/tools/saveAgentTree";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
 import { ANSWER_TAG, getLargeModel, getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
@@ -33,7 +34,13 @@ const TRANSFER_TOOL = "transfer_to_agent_builder";
 
 // A typed constant rather than an inline array: createAgent infers inline arrays as exact tuples, and this
 // mix of tool types then matches none of its overloads.
-const BUILDER_TOOLS: StructuredToolInterface[] = [...FS_TOOLS, spawnSubagentTool, writeTodosTool, readTodosTool];
+const BUILDER_TOOLS: StructuredToolInterface[] = [
+  ...FS_TOOLS,
+  spawnSubagentTool,
+  writeTodosTool,
+  readTodosTool,
+  saveAgentTreeTool,
+];
 
 const MEMORY_AGENT_PROMPT = `You are the Conexus memory agent: a lightweight assistant for everyday questions.
 Answer from the memory below. If the answer may be in older conversations or uploaded documents, call
@@ -50,7 +57,12 @@ answers only "DONE: <filename>"; read that file with read_file to get its result
 Planning:
 1. Before doing anything else, call write_todos with the steps you plan to take (all "pending").
 2. When you start a step, call write_todos with that step "in_progress"; when it's done, mark it "completed".
-3. Always send the full list. Use read_todos if you lose track.`;
+3. Always send the full list. Use read_todos if you lose track.
+
+Saving the workflow:
+- Write the finished AgentTree as JSON to "agent-tree.json" with write_file, then call
+  save_agent_tree("agent-tree.json"). If it returns an error, fix the file and call it again.
+- When it is saved, tell the user in 2–4 sentences what the workflow does and which agents it has.`;
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.

@@ -914,3 +914,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   set of active ids in state: add on `node-active`, remove on `tool-end`, clear on `run-done`. Nodes read
   it through a React context and show a `Loader2` badge. Using context instead of the nodes' `data` means
   running a workflow never touches the saved tree or the unsaved-changes dot.
+
+## T10.7 saveAgentTree tool
+- Files: `src/agent/tools/saveAgentTree.ts`, `src/agent/graph.ts`, `src/app/api/agents/stream/route.ts`,
+  `src/components/canvas/Canvas.tsx`
+- Test: "build me a weather agent" — the builder writes `workspace/<projectId>/agent-tree.json`, calls
+  `save_agent_tree`, and the open canvas redraws with the new tree plus an "updated this workflow" toast.
+  Reloading the page shows the same tree (it's in MongoDB).
+- What & why: The builder produces the workflow as a JSON file, and `save_agent_tree(filename)` turns it
+  into the project's saved tree: it reads the file from the workspace (through `resolveSafe`), validates it
+  with the T8.1 Zod schema, saves it with `ProjectService.updateTree` (which filters by owner, so the chat
+  route now passes `userId` in the run config), and emits `tree-updated`. The canvas listens for that
+  event, reloads the project, rebuilds nodes/edges with `applyDBNodes`, clears the unsaved flag and fits the
+  view. Any problem is returned as text so the builder can fix the file and retry (T10.8).

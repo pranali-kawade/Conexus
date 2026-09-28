@@ -32,6 +32,7 @@ import { getCenteredRandomPosition } from "@/components/canvas/utils/position";
 import { Button } from "@/components/ui/button";
 import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 import type { ProjectSocket } from "@/hooks/useProjectSocket";
+import type { ProjectDTO } from "@/services/ProjectService";
 import { isValidConnection } from "@/lib/agentTree/isValidConnection";
 import { treeFromCanvas } from "@/lib/agentTree/treeFromCanvas";
 
@@ -61,7 +62,7 @@ function CanvasEditor({ projectId, agentTree, socket }: Props) {
   // True when the canvas has changes that aren't saved yet (shown as a dot on the Save button).
   const [isDirty, setIsDirty] = useState(false);
   const flowRef = useRef<HTMLDivElement>(null);
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
   // Nodes running right now in the Execution tab (shown with a spinner badge).
   const [activeIds, setActiveIds] = useState<ReadonlySet<string>>(new Set());
 
@@ -78,15 +79,31 @@ function CanvasEditor({ projectId, agentTree, socket }: Props) {
     };
     const onRunDone = () => setActiveIds(new Set());
 
+    // The agent builder saved a new tree (save_agent_tree): load it and redraw the canvas.
+    const onTreeUpdated = () => {
+      makeHttpRequest<{ project: ProjectDTO }>(`/api/projects/${projectId}`)
+        .then(({ project }) => {
+          const next = applyDBNodes(project.agentTree);
+          setNodes(next.nodes);
+          setEdges(next.edges);
+          setIsDirty(false);
+          requestAnimationFrame(() => fitView());
+          toast.info("The agent builder updated this workflow");
+        })
+        .catch((error: Error) => toast.error(`Could not reload the workflow: ${error.message}`));
+    };
+
     socket.on("node-active", onActive);
     socket.on("tool-end", onToolEnd);
     socket.on("run-done", onRunDone);
+    socket.on("tree-updated", onTreeUpdated);
     return () => {
       socket.off("node-active", onActive);
       socket.off("tool-end", onToolEnd);
       socket.off("run-done", onRunDone);
+      socket.off("tree-updated", onTreeUpdated);
     };
-  }, [socket]);
+  }, [socket, projectId, setNodes, setEdges, fitView]);
 
   // The agent/sub-agent currently selected on the canvas, shown in the right panel's settings form.
   const selectedAgent =
