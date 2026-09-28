@@ -72,3 +72,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   `isDragging`; a `useEffect` then adds `mousemove`/`mouseup` listeners on `window` (not the handle, so
   dragging keeps working when the mouse leaves the thin bar). `mousemove` clamps `e.clientX` to 280–700,
   `mouseup` stops dragging, and the effect's cleanup removes both listeners so none leak.
+
+## T1.9 No text selection while dragging
+- Files: `src/components/workspace/Workspace.tsx`
+- Test: drag the resize handle across the chat text; nothing gets highlighted and the cursor stays `col-resize`.
+- What & why: While `isDragging` is true, the same effect that adds the mouse listeners sets
+  `document.body.style.userSelect = 'none'` and `cursor = 'col-resize'`. Its cleanup (which runs when
+  dragging stops or the component unmounts) resets both. Without this, the browser treats the drag as a
+  text selection and highlights everything the mouse passes over.
+
+**Week 1 complete.**

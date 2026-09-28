@@ -15,6 +15,10 @@ export default function Workspace({ projectId }: { projectId: string }) {
   useEffect(() => {
     if (!isDragging) return;
 
+    // Stop text from being highlighted while the mouse sweeps across the page.
+    document.body.style.userSelect = "none";
+    document.body.style.cursor = "col-resize";
+
     // The chat panel starts at the left edge, so the mouse x position is the new width.
     const onMouseMove = (e: MouseEvent) => {
       setWidth(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, e.clientX)));
@@ -26,6 +30,8 @@ export default function Workspace({ projectId }: { projectId: string }) {
     return () => {
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mouseup", onMouseUp);
+      document.body.style.userSelect = "";
+      document.body.style.cursor = "";
     };
   }, [isDragging]);
 

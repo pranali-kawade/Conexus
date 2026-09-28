@@ -113,6 +113,6 @@ At the very end: a final summary listing everything in BLOCKERS.md, and step-by-
 run and demo the whole app.
 
 ## Progress
-- Month 1: [ ] W1  [ ] W2  [ ] W3  [ ] W4
+- Month 1: [x] W1  [ ] W2  [ ] W3  [ ] W4
 - Month 2: [ ] W5  [ ] W6  [ ] W7  [ ] W8
 - Month 3: [ ] W9  [ ] W10 [ ] W11 [ ] W12
