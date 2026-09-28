@@ -3,18 +3,18 @@
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { makeHttpRequest } from "@/helpers/makeHttpRequest";
 
 export default function NewProjectButton() {
   const router = useRouter();
 
   async function handleClick() {
-    const res = await fetch("/api/projects", { method: "POST" });
-    const data: { id?: string; error?: string } = await res.json();
-    if (!res.ok || !data.id) {
-      alert(data.error ?? "Could not create project");
-      return;
+    try {
+      const { id } = await makeHttpRequest<{ id: string }>("/api/projects", { method: "POST" });
+      router.push(`/workflows/${id}`);
+    } catch (error) {
+      alert((error as Error).message);
     }
-    router.push(`/workflows/${data.id}`);
   }
 
   return (

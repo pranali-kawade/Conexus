@@ -158,3 +158,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   asks for a refresh token too, which Better Auth saves in the `account` collection. Google normally only
   sends the refresh token the first time a user agrees, so `prompt: 'consent'` shows the consent screen on
   each login and makes sure we always get one. Week 11's Google tools use it.
+
+## T2.9 makeHttpRequest helper
+- Files: `src/helpers/makeHttpRequest.ts`, `src/components/dashboard/NewProjectButton.tsx`
+- Test: "+ New Project" still works; logged out (or with the DB down) it shows the API's error message.
+- What & why: One function for all frontend API calls: `makeHttpRequest<T>(url, { method, body })`. It sets
+  JSON headers, stringifies the body, parses the JSON reply and, when the status isn't 2xx, throws
+  `Error(data.error)` so callers can just use try/catch. The generic `T` types the result. The New Project
+  button now uses it. No retries or interceptors, on purpose.
+
+**Week 2 complete.**
