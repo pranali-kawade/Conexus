@@ -1,4 +1,24 @@
+import { readdirSync, readFileSync } from "fs";
+import path from "path";
 import type { AgentTree } from "@/lib/agentTree/schema";
+
+// Skill files (skills/*.md in the repo) are extra know-how for the builder. They're read once, when this
+// module first loads, and appended to the builder's instructions. Editing a skill means restarting the server.
+function loadSkills(): string {
+  const dir = path.join(process.cwd(), "skills");
+  try {
+    return readdirSync(dir)
+      .filter((file) => file.endsWith(".md"))
+      .sort()
+      .map((file) => readFileSync(path.join(dir, file), "utf8").trim())
+      .join("\n\n");
+  } catch (error) {
+    console.error("[builder] could not load skills/*.md:", error);
+    return "";
+  }
+}
+
+const SKILLS = loadSkills();
 
 // One complete, valid AgentTree. Models copy the shape of an example far more reliably than they follow
 // a description of it.
@@ -57,5 +77,7 @@ AgentTree rules:
 Saving the workflow:
 - Write the finished AgentTree as JSON to "agent-tree.json" with write_file, then call
   save_agent_tree("agent-tree.json"). If it returns an error, fix the file and call it again.
-- When it is saved, tell the user in 2–4 sentences what the workflow does and which agents it has.`;
+- When it is saved, tell the user in 2–4 sentences what the workflow does and which agents it has.
+
+${SKILLS}`;
 }

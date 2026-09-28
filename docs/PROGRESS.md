@@ -1064,3 +1064,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   with their message.
 
 **Week 11 complete.**
+
+## T12.1 Skill files
+- Files: `skills/agent-tree-format.md`, `skills/tool-selection.md`, `src/agent/builderPrompt.ts`
+- Test: ask for "a workflow that answers from my PDF and emails me a summary" — the builder picks
+  `chat_pdf` + `send_email` (from the tool-selection table) and keeps the tree small with clear descriptions.
+  Editing a skill file and restarting the server changes the builder's behaviour without touching code.
+- What & why: Skills are plain Markdown files of know-how for the builder: how to structure a tree
+  (one manager, few workers, tools on the agent that uses them, good ids/names/descriptions) and which
+  tool fits which need. `builderPrompt.ts` reads every `skills/*.md` once when the module first loads
+  (`readdirSync` + `readFileSync`, sorted by name) and appends them to the builder's instructions. Keeping
+  this guidance in Markdown means the team can improve the builder by editing text, not code. The files
+  are kept short because they're sent with every builder call.
