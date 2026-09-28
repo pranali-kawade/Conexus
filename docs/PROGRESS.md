@@ -789,3 +789,11 @@ One entry per task: files changed, how to test it, and what was built and why.
   instructions say to write the plan first and update it as it goes, always sending the full list (simpler
   than patching single items). When the builder finishes, its final list is copied into the graph state's
   `todos`.
+
+## T9.5 Tool middleware
+- Files: `src/agent/graph.ts`
+- Test: send "hello", then "build me a weather agent" — every tool call from either agent prints a
+  `[tool] start …` / `[tool] end … ok in Nms` pair in the server console.
+- What & why: The T5.8 `toolMonitoringMiddleware` is passed in `middleware: [...]` to both `createAgent`
+  calls. Middleware wraps every tool call of that agent, so neither the agents nor the tools needed any
+  changes to get logging (and, in Week 10, live Socket.io events).

@@ -10,6 +10,7 @@ import {
 } from "@langchain/langgraph";
 import { createAgent } from "langchain";
 import { z } from "zod";
+import { toolMonitoringMiddleware } from "@/agent/middleware/toolMonitoring";
 import { searchMemoryTool } from "@/agent/tools/rag";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
@@ -69,6 +70,7 @@ async function memoryAgentNode(state: State, config: LangGraphRunnableConfig) {
     model: getSmallModel(undefined, [ANSWER_TAG]),
     tools: [searchMemoryTool, transferToAgentBuilder],
     systemPrompt: `${MEMORY_AGENT_PROMPT}\n\n${memoryContext(config)}`,
+    middleware: [toolMonitoringMiddleware],
   });
   const result = await agent.invoke({ messages: state.messages }, config);
   return { messages: result.messages };
@@ -86,6 +88,7 @@ async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
     model: getLargeModel(undefined, [ANSWER_TAG]),
     tools: BUILDER_TOOLS,
     systemPrompt: `${AGENT_BUILDER_PROMPT}${note}\n\n${memoryContext(config)}`,
+    middleware: [toolMonitoringMiddleware],
   });
   const userMessages = state.messages.filter((m) => HumanMessage.isInstance(m));
   const result = await agent.invoke({ messages: userMessages }, config);
