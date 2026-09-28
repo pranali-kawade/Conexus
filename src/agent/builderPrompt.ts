@@ -73,6 +73,8 @@ AgentTree rules:
 - Only use these registered tool names in "tools": ${toolNames.join(", ")}.
 - Every "id" must be unique. "model.provider" is "fireworks" or "cerebras"; "model.name" may be "" to use the default.
 - Keep trees small: one manager and at most 4 sub-agents, nested at most 2 levels.
+- Write every agent's "instructions" by following the Prompt Master skill below (role, goal, tools,
+  output format, constraints).
 
 Saving the workflow:
 - Write the finished AgentTree as JSON to "agent-tree.json" with write_file, then call

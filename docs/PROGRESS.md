@@ -1076,3 +1076,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   (`readdirSync` + `readFileSync`, sorted by name) and appends them to the builder's instructions. Keeping
   this guidance in Markdown means the team can improve the builder by editing text, not code. The files
   are kept short because they're sent with every builder call.
+
+## T12.2 Prompt Master
+- Files: `skills/prompt-master.md`, `src/agent/builderPrompt.ts`
+- Test: after the builder saves a tree, click each agent on the canvas — its Instructions (right panel)
+  read as role → goal → tools by exact name → output format → constraints, in a few short sentences, with
+  the user's concrete values (sheet id, email) filled in.
+- What & why: A generated agent is only as good as its system prompt. `prompt-master.md` is our checklist
+  for writing one: role, goal, tools (only its own, by exact name), output format, constraints; plain
+  words, concrete values, under ~120 words, plus a worked example. It's loaded like every skill (T12.1),
+  and the builder's AgentTree rules now say explicitly to follow it for every agent's `instructions`.
