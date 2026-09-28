@@ -1,24 +1,49 @@
 "use client";
 
-import { Background, Controls, MiniMap, ReactFlow, type Edge, type Node } from "@xyflow/react";
+import { Background, Controls, MiniMap, ReactFlow, type Edge } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
+import AgentNode from "@/components/canvas/nodes/AgentNode";
+import InputNode from "@/components/canvas/nodes/InputNode";
+import ModelNode from "@/components/canvas/nodes/ModelNode";
+import SubAgentNode from "@/components/canvas/nodes/SubAgentNode";
+import ToolNode from "@/components/canvas/nodes/ToolNode";
+import type { FlowNode } from "@/components/canvas/types";
+
+// Maps each node `type` to the component that draws it. Defined outside the component so React Flow
+// doesn't see a "new" object on every render.
+const nodeTypes = {
+  inputNode: InputNode,
+  agent: AgentNode,
+  subagent: SubAgentNode,
+  model: ModelNode,
+  tool: ToolNode,
+};
 
 // Hard-coded for now; nodes come from the saved AgentTree in Week 8.
-const initialNodes: Node[] = [
-  { id: "input", position: { x: 0, y: 150 }, data: { label: "Chat input" } },
-  { id: "manager", position: { x: 250, y: 150 }, data: { label: "Manager agent" } },
-  { id: "worker", position: { x: 250, y: 320 }, data: { label: "Worker agent" } },
+const initialNodes: FlowNode[] = [
+  { id: "input", type: "inputNode", position: { x: 0, y: 150 }, data: { label: "Chat input" } },
+  {
+    id: "manager",
+    type: "agent",
+    position: { x: 220, y: 120 },
+    data: { name: "Manager", description: "Plans the work and delegates to workers", instructions: "" },
+  },
+  { id: "model", type: "model", position: { x: 560, y: 110 }, data: { provider: "fireworks", name: "" } },
+  { id: "worker", type: "subagent", position: { x: 240, y: 320 }, data: { name: "Researcher", description: "", instructions: "" } },
+  { id: "tool", type: "tool", position: { x: 260, y: 480 }, data: { name: "web_search" } },
 ];
 
 const initialEdges: Edge[] = [
   { id: "input-manager", source: "input", target: "manager" },
+  { id: "manager-model", source: "manager", target: "model" },
   { id: "manager-worker", source: "manager", target: "worker" },
+  { id: "worker-tool", source: "worker", target: "tool" },
 ];
 
 export default function Canvas() {
   return (
     <div className="h-full w-full">
-      <ReactFlow defaultNodes={initialNodes} defaultEdges={initialEdges} fitView>
+      <ReactFlow defaultNodes={initialNodes} defaultEdges={initialEdges} nodeTypes={nodeTypes} fitView>
         <Background />
         <Controls />
         <MiniMap />

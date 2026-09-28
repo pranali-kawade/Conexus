@@ -552,3 +552,14 @@ One entry per task: files changed, how to test it, and what was built and why.
   grid, `Controls` the zoom buttons, `MiniMap` the overview. Its stylesheet is imported once in the
   component. The nodes are a hard-coded `initialNodes` array for now; Week 8 builds them from the saved
   AgentTree. The canvas needs a parent with a real height, so it fills the Workspace's right section.
+
+## T7.2 Custom node components
+- Files: `src/components/canvas/types.ts`, `src/components/canvas/nodes/{InputNode,AgentNode,SubAgentNode,ModelNode,ToolNode}.tsx`,
+  `src/components/canvas/Canvas.tsx`
+- Test: the canvas shows five different node shapes: a chat-input pill, a "MANAGER CORE" card, a
+  "WORKER" card, a round model node and a "TOOL" card. (Edges appear once handles exist, T7.3.)
+- What & why: React Flow lets us draw each node `type` with our own React component, registered in the
+  `nodeTypes` map. Each component is typed with `NodeProps<...>`, and `types.ts` defines the exact `data`
+  each node type carries, so `data.name` etc. are type-checked. The input type is called `inputNode`
+  because `input` is a built-in React Flow type. `nodeTypes` is defined outside the component so React
+  Flow doesn't re-create node components on every render.
