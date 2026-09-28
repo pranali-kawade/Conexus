@@ -102,3 +102,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   `http://localhost:3000/api/auth/callback/google` (Better Auth's callback path) must be added in the
   Console. The three basic scopes let us read the user's email, name and picture. This is a manual step
   in Google's website, so the task is documentation only.
+
+## T2.3 connectDB with caching
+- Files: `src/lib/db.ts`, `docs/BLOCKERS.md`
+- Test: create two projects in a row (after T2.7); the server console shows `[db] MongoDB connected` only once.
+- What & why: `connectDB()` opens one Mongoose connection and stores the *promise* on `globalThis`. In dev,
+  Next.js reloads modules on every save, which would normally open a new connection each time and
+  eventually hit Atlas's connection limit; `globalThis` survives those reloads. Caching the promise (not
+  the finished connection) also means two requests arriving at once share the same connect call. If the
+  connection fails, the cache is cleared so the next request retries.
