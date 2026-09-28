@@ -14,3 +14,11 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   `class-variance-authority`, `cn` (shadcn's class merger, replaces clsx + tailwind-merge),
   `tw-animate-css`, `shadcn` (for its Tailwind CSS file) and `lucide-react`. These count as
   "shadcn/ui + its radix deps". The generated `.dark` CSS variables are left as generated; there is no toggle.
+- **T2.1** Better Auth's MongoDB adapter needs a MongoDB driver `Db`. We create it with
+  `mongoose.mongo.MongoClient` (the driver bundled inside Mongoose) instead of adding the `mongodb` package.
+  No `client` is passed to the adapter, so it doesn't use transactions (works on any MongoDB, including
+  a standalone local server).
+- **T2.1** The "Continue with Google" button lives in its own small client component
+  (`src/components/auth/GoogleSignInButton.tsx`) so the login page can stay a Server Component.
+- **T2.1** The private layout passes the user's `name` and `image` to the Navbar as props, so the avatar
+  shows the Google picture without an extra client-side session request.

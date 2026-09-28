@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/button";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
@@ -10,7 +10,7 @@ export default function LoginPage() {
           <CardDescription>Sign in to Conexus to build your agents.</CardDescription>
         </CardHeader>
         <CardContent>
-          <Button className="w-full">Continue with Google</Button>
+          <GoogleSignInButton />
         </CardContent>
       </Card>
     </div>

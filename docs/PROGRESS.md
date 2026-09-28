@@ -82,3 +82,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   text selection and highlights everything the mouse passes over.
 
 **Week 1 complete.**
+
+## T2.1 Better Auth + Google OAuth
+- Files: `src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts`,
+  `src/app/(private)/layout.tsx`, `src/components/layout/Navbar.tsx`, `src/components/auth/GoogleSignInButton.tsx`,
+  `src/app/(public)/login/page.tsx`, `.env.example`
+- Test: visit `/dashboard` while logged out → redirected to `/login`. Click "Continue with Google", log
+  in, land on `/dashboard` with your Google picture in the navbar. "Sign out" returns you to `/login`.
+- What & why: `auth.ts` is the server config: Google as the only provider, users/sessions/accounts
+  stored in MongoDB through Better Auth's adapter. `[...all]/route.ts` hands every `/api/auth/*` request to
+  Better Auth (sign-in redirect, Google callback, session, sign-out). `auth-client.ts` gives the browser
+  `signIn`/`signOut`. The private layout reads the session from the request cookies on the server and
+  redirects to `/login` when there is none, so every private page is protected in one place.
