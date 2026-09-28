@@ -75,6 +75,10 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   That would spend a Cohere query embedding (and maybe a compression LLM call) on every message, even
   "hello". Instead agents call the `search_memory` tool when they need it, which follows the
   "LLM calls only on explicit user action" budget rule.
+- **T6.8** The task doesn't say *when* `archiveDay` runs. It runs for every daily log older than today when
+  the user sends a chat message (`archivePastDays()` in the stream route): no timers, no background jobs, and
+  only on a user action. Days under 500 tokens are left in `daily/` untouched. Archived days disappear from
+  the chat panel's history (it reads `daily/` only); their summaries are searchable with `search_memory`.
 - **T4.1** Fireworks uses the official `@langchain/fireworks` package (it wraps Fireworks' OpenAI-compatible
   API, so npm also installs `@langchain/openai` as its dependency). `npm audit` reports a moderate `uuid`
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which

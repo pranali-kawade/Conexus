@@ -515,3 +515,15 @@ One entry per task: files changed, how to test it, and what was built and why.
   → compress → top k. Vectors find meaning ("cost" ≈ "price"), BM25 finds exact words, so the merge catches
   both. If Pinecone fails, BM25 still answers. The same pipeline is exposed to agents as the
   `search_memory(query)` tool.
+
+## T6.8 Compress daily logs before vectorizing
+- Files: `src/agent/memory/MemoryManager.ts` (`archiveDay`, `archivePastDays`), `src/app/api/agents/stream/route.ts`
+- Test: chat a fair amount one day (more than ~2 KB of text). On the first message the next day, the server
+  logs `[llm] archive-day <date>` and `[embed] cohere ...`, the old file moves to `memory/archive/`, and
+  Pinecone has a vector with `source: daily/<date>`. A day with only "hi"/"hello" stays in `daily/`.
+- What & why: Raw chat logs are long and repetitive, so embedding them word for word would waste Cohere
+  quota and give noisy search results. `archiveDay(date)` skips days under 500 tokens, summarizes the
+  day with the small model (max 512 tokens), ingests just the summary through `ingestDocuments` (so the
+  hash check still applies), then moves the raw file to `memory/archive/`. The chat route calls
+  `archivePastDays()` before answering, so each past day is archived once, only as a result of the user
+  sending a message; a failure there is logged and doesn't block the chat.

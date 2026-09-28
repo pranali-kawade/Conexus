@@ -1,7 +1,15 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { Document } from "@langchain/core/documents";
+import { HumanMessage, SystemMessage } from "@langchain/core/messages";
+import { estimateTokens } from "@/agent/utils/tokens";
 import { getWorkspaceRoot } from "@/agent/workspace";
 import { appendMessage, getDailyDir, toDateStamp, type ChatRole } from "@/lib/chatHistory";
+import { getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
+import { ingestDocuments } from "@/lib/rag/ingest";
+import { stripThinking } from "@/lib/sanitize";
+
+const MIN_TOKENS_TO_ARCHIVE = 500;
 
 // Reads a file, or returns "" if it doesn't exist yet.
 async function readOrEmpty(file: string): Promise<string> {
@@ -62,14 +70,57 @@ export class MemoryManager {
     }
   }
 
-  // Moves memory/daily/<date>.md into memory/archive/. `date` is "YYYY-MM-DD".
-  async archiveDay(date: string): Promise<void> {
+  // Archives one day (`date` is "YYYY-MM-DD"):
+  //   1. skip it if the log is under 500 tokens (not worth an LLM call and an embedding)
+  //   2. summarize the day's .md with the small model
+  //   3. ingest the summary into Pinecone (source "daily/YYYY-MM-DD") so search_memory can find it
+  //   4. move the raw file to memory/archive/
+  // Returns false when the day was skipped.
+  async archiveDay(date: string): Promise<boolean> {
+    const log = await readOrEmpty(this.dailyFile(date));
+    if (estimateTokens(log) < MIN_TOKENS_TO_ARCHIVE) return false;
+
+    const response = await getSmallModel(MAX_TOKENS.summary).invoke([
+      new SystemMessage(
+        "Summarize this day's conversation as Markdown bullet points: what the user wanted, facts about them, " +
+          "decisions, agents or workflows built, and open tasks. Leave out greetings and small talk."
+      ),
+      new HumanMessage(log),
+    ]);
+    console.log(
+      `[llm] archive-day ${date} model=${process.env.LLM_SMALL_MODEL} tokens=${response.usage_metadata?.total_tokens ?? "n/a"}`
+    );
+
+    const summary = `Summary of ${date}\n\n${stripThinking(response.text)}`;
+    await ingestDocuments(this.projectId, [new Document({ pageContent: summary, metadata: { source: `daily/${date}` } })]);
+
     const archiveDir = path.join(this.memoryDir, "archive");
     try {
       await fs.mkdir(archiveDir, { recursive: true });
       await fs.rename(this.dailyFile(date), path.join(archiveDir, `${date}.md`));
     } catch (error) {
       throw new Error(`Could not archive day ${date}: ${(error as Error).message}`);
+    }
+    return true;
+  }
+
+  // Archives every daily log older than today. Called when the user sends a message, so it only
+  // does work (at most once per past day) as a result of a user action.
+  async archivePastDays(): Promise<void> {
+    const today = toDateStamp(new Date());
+    let files: string[];
+    try {
+      files = await fs.readdir(getDailyDir(this.projectId));
+    } catch {
+      return; // No daily folder yet.
+    }
+    const pastDays = files
+      .filter((f) => /^\d{4}-\d{2}-\d{2}\.md$/.test(f))
+      .map((f) => f.slice(0, 10))
+      .filter((date) => date < today)
+      .sort();
+    for (const date of pastDays) {
+      await this.archiveDay(date);
     }
   }
 }

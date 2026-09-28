@@ -2,6 +2,7 @@ import { HumanMessage, SystemMessage } from "@langchain/core/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { assemble } from "@/agent/memory/ContextAssembler";
+import { MemoryManager } from "@/agent/memory/MemoryManager";
 import { withAuth } from "@/lib/api/withAuth";
 import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { appendMessage } from "@/lib/chatHistory";
@@ -31,6 +32,13 @@ export const POST = withHeaderHandler(
     const project = await ProjectService.getInstance().getProject(projectId, user.id);
     if (!project) {
       return NextResponse.json({ error: "Project not found" }, { status: 404 });
+    }
+
+    // Once per past day: summarize and vectorize old daily logs. A failure here must not block the chat.
+    try {
+      await new MemoryManager(projectId).archivePastDays();
+    } catch (error) {
+      console.error("[memory] archiving past days failed:", error);
     }
 
     // Build the system prompt before logging the new message, so it isn't in "today's log" twice.
