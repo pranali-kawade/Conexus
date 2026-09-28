@@ -28,3 +28,12 @@ One entry per task: files changed, how to test it, and what was built and why.
   variables in `globals.css`) and `components.json`, then we added only the six components the task lists.
   shadcn copies component source into `src/components/ui`, so we own and can read the code, rather than
   importing a black-box UI library. The dashboard renders a Button to prove it works.
+
+## T1.4 Layouts, navbar, avatar dropdown, login page
+- Files: `src/components/layout/Navbar.tsx`, `src/app/(private)/layout.tsx`, `src/app/(public)/login/page.tsx`
+- Test: `/dashboard` shows the navbar ("Conexus" left, avatar right); clicking the avatar opens a menu
+  with "Sign out". `/login` shows a centered card with "Continue with Google".
+- What & why: The Navbar is a client component because the dropdown needs click handling in the browser.
+  The private layout renders it above every private page, so the dashboard and workflow pages share it
+  without repeating code. The login page is a plain server component with a shadcn Card. Neither button
+  does anything yet; Google sign-in and sign-out are wired up in T2.1.
