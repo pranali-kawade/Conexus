@@ -1099,3 +1099,16 @@ One entry per task: files changed, how to test it, and what was built and why.
   shows how to see the 400. No Jest/Playwright, as the task says.
 
 **Week 12 complete.**
+
+## Update: home page, sign-in fix
+- Files: `src/app/(public)/page.tsx` (new home page), `src/components/auth/GoogleSignInButton.tsx`,
+  `src/app/(private)/layout.tsx`, `src/components/layout/Navbar.tsx`, `next.config.ts`;
+  removed `src/app/page.tsx` and `src/app/(public)/login/`
+- Test: open http://localhost:3000 — a minimal product page (headline, three steps, "Sign up with Google" /
+  "Log in"). No Next.js button in the bottom-left corner. If sign-in can't start, a red toast shows why.
+  Logged in, the home page shows "Open your projects". Visiting `/dashboard` logged out goes back to `/`.
+- What & why: `/` used to redirect to `/dashboard`, which bounced logged-out users to `/login`. Now `/`
+  is the home page itself and replaces the login page (both buttons start the same Google flow; the first
+  sign-in creates the account). The sign-in button used to ignore Better Auth's returned error, so a
+  failure looked like "nothing happened"; it now shows a spinner while starting and a toast with the error.
+  `devIndicators: false` hides the Next.js dev-tools button.

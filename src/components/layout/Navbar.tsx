@@ -16,7 +16,7 @@ export default function Navbar({ name, image }: { name: string; image: string | 
 
   async function handleSignOut() {
     await signOut();
-    router.push("/login");
+    router.push("/");
   }
 
   return (

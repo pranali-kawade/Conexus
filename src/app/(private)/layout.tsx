@@ -5,7 +5,7 @@ import { auth } from "@/lib/auth";
 
 export default async function PrivateLayout({ children }: { children: React.ReactNode }) {
   const session = await auth.api.getSession({ headers: await headers() });
-  if (!session) redirect("/login");
+  if (!session) redirect("/");
 
   return (
     <div className="flex min-h-screen flex-col">
