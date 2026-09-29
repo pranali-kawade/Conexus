@@ -61,3 +61,11 @@ The code reads these names through `process.env`. Check that `.env.local` uses e
 | `COHERE_EMBED_MODEL` | T6.1 | Must be `embed-english-v3.0` (1024 dimensions, matches the index) |
 | `EXA_API_KEY` | T11.5 | Exa web search key |
 | `LLM_VISION_MODEL` | T11.7 | A vision-capable **Fireworks** model id (read_image always uses Fireworks) |
+
+## 3. MongoDB Atlas network access
+
+Atlas only accepts connections from IP addresses on its allow list. From any other address the connection
+fails with `MongoServerSelectionError ... tlsv1 alert internal error ... SSL alert number 80` after ~30 s
+(and Google sign-in returns 500). Fix: Atlas → your project → **Security → Network Access → Add IP Address**
+→ **Add Current IP Address** (or `0.0.0.0/0` for a demo on changing networks), wait until it says Active,
+then restart `npm run dev`. Your IP changes when you switch Wi-Fi/hotspot, so add the new one each time.
