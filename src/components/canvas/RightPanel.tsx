@@ -46,7 +46,7 @@ export default function RightPanel({ selected, onAddAgent, onAddTool, onUpdateAg
                 onClick={() => onAddTool(name)}
                 title="Add to canvas"
               >
-                <Wrench className="size-3.5 text-emerald-600" />
+                <Wrench className="size-3.5 text-rose-600" />
                 {name}
               </button>
             </li>

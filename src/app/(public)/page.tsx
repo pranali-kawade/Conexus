@@ -1,52 +1,88 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import { ArrowDown, Bot, MessageSquare, Play, Users, Workflow, Wrench } from "lucide-react";
+import {
+  Bot,
+  Calendar,
+  FileText,
+  Globe,
+  Image as ImageIcon,
+  Mail,
+  MessageSquare,
+  Sheet,
+  Users,
+  Workflow,
+  Wrench,
+} from "lucide-react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
 
 const STEPS = [
-  { icon: MessageSquare, title: "Describe", text: "Say what you need in plain English." },
-  { icon: Workflow, title: "See it", text: "Conexus designs a team of agents on a canvas you can edit." },
-  { icon: Play, title: "Run it", text: "Agents use real tools: Gmail, Calendar, Sheets, the web, your PDFs." },
+  { title: "Describe", text: "Say what you need in plain English. No code, no setup." },
+  { title: "See it", text: "Conexus designs a team of AI agents and draws it on a canvas you can edit." },
+  { title: "Run it", text: "Your agents do the work with real tools, right from the Execution tab." },
 ];
 
-// A static picture of what Conexus builds (same look as the canvas), shown on the home page.
-const PREVIEW_WORKERS = [
+const TOOLS = [
+  { icon: Mail, name: "Gmail" },
+  { icon: Calendar, name: "Calendar" },
+  { icon: Sheet, name: "Sheets" },
+  { icon: Globe, name: "Web search" },
+  { icon: FileText, name: "Your PDFs" },
+  { icon: ImageIcon, name: "Images" },
+];
+
+const WORKERS = [
   { name: "Sheet Logger", tool: "sheet_insert_row" },
   { name: "Email Writer", tool: "send_email" },
 ];
 
+// Sign-up / log-in buttons, or a dashboard link when already signed in.
+function AuthButtons({ signedIn }: { signedIn: boolean }) {
+  if (signedIn) {
+    return (
+      <Button size="lg" asChild>
+        <Link href="/dashboard">Open your projects</Link>
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-col justify-center gap-3 sm:flex-row">
+      <GoogleSignInButton label="Sign up with Google" />
+      <GoogleSignInButton label="Log in" variant="outline" />
+    </div>
+  );
+}
+
+// A static picture of what Conexus builds, drawn with the same colours as the real canvas:
+// manager = primary, worker = sky, tool = rose.
 function Preview() {
   return (
-    <div className="w-full rounded-2xl border bg-muted/40 p-6 text-left shadow-sm">
-      <div className="flex items-center gap-2 rounded-lg border bg-background px-3 py-2 text-sm">
+    <div className="rounded-2xl border bg-background p-6 shadow-sm sm:p-8">
+      <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-left text-sm">
         <MessageSquare className="size-4 shrink-0 text-muted-foreground" />
-        <span>Log my expenses to Google Sheets and email me a weekly summary.</span>
+        Log my expenses to Google Sheets and email me a weekly summary.
       </div>
 
-      <ArrowDown className="mx-auto my-3 size-4 text-muted-foreground" />
-
-      <div className="mx-auto w-fit rounded-lg border-2 border-foreground/20 bg-background px-4 py-2">
-        <span className="flex items-center gap-2 text-sm font-medium">
+      <div className="flex flex-col items-center">
+        <div className="h-6 w-px bg-border" />
+        <div className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
           <Bot className="size-4" /> Expense Manager
-        </span>
+        </div>
+        <div className="h-6 w-px bg-border" />
       </div>
-      <div className="mx-auto h-4 w-px bg-border" />
-      <div className="mx-auto h-px w-1/2 bg-border" />
 
-      {/* No gap: each column's centre sits exactly under an end of the horizontal line above. */}
-      <div className="grid grid-cols-2">
-        {PREVIEW_WORKERS.map((w) => (
+      {/* Two equal columns; the connecting line runs between their centres (25% → 75%). */}
+      <div className="relative grid grid-cols-2">
+        <div className="absolute top-0 right-1/4 left-1/4 h-px bg-border" />
+        {WORKERS.map((w) => (
           <div key={w.name} className="flex flex-col items-center">
-            <div className="h-4 w-px bg-border" />
-            <div className="rounded-lg border bg-background px-3 py-2 text-sm">
-              <span className="flex items-center gap-2">
-                <Users className="size-3.5 text-muted-foreground" /> {w.name}
-              </span>
+            <div className="h-6 w-px bg-border" />
+            <div className="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
+              <Users className="size-4" /> {w.name}
             </div>
-            <div className="h-3 w-px bg-border" />
-            <span className="flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-xs text-emerald-800">
+            <div className="h-4 w-px bg-border" />
+            <span className="flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 font-mono text-xs text-rose-800">
               <Wrench className="size-3" /> {w.tool}
             </span>
           </div>
@@ -61,53 +97,73 @@ export default async function HomePage() {
   const session = await auth.api.getSession({ headers: await headers() });
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="flex h-16 items-center gap-2 px-6">
-        <span className="flex size-7 items-center justify-center rounded-md bg-foreground text-background">
+    <div className="min-h-screen">
+      <header className="mx-auto flex h-16 max-w-5xl items-center gap-2 px-6">
+        <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
           <Workflow className="size-4" />
         </span>
         <span className="text-lg font-semibold">Conexus</span>
       </header>
 
-      <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col items-center px-6 pt-14 pb-24 text-center">
+      {/* Hero */}
+      <section className="mx-auto max-w-3xl px-6 pt-20 pb-16 text-center">
         <h1 className="text-5xl font-bold tracking-tight sm:text-6xl">
-          Describe it.
-          <br />
-          Your{" "}
-          <span className="underline decoration-emerald-500 decoration-4 underline-offset-8">agents</span> build
-          it.
+          Describe it. Your <span className="text-primary">agents</span> build it.
         </h1>
-        <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
           Conexus turns one plain-English sentence into a working team of AI agents that you can see, edit and run.
         </p>
-
-        <div className="mt-10 w-full max-w-xs space-y-3">
-          {session ? (
-            <Button size="lg" className="w-full" asChild>
-              <Link href="/dashboard">Open your projects</Link>
-            </Button>
-          ) : (
-            <>
-              <GoogleSignInButton label="Sign up with Google" />
-              <GoogleSignInButton label="Log in" variant="outline" />
-            </>
-          )}
+        <div className="mt-10">
+          <AuthButtons signedIn={!!session} />
         </div>
+      </section>
 
-        <div className="mt-16 w-full max-w-xl">
+      {/* Preview */}
+      <section className="bg-muted/40 py-16">
+        <div className="mx-auto max-w-2xl px-6">
           <Preview />
         </div>
+      </section>
 
-        <div className="mt-16 grid w-full gap-8 text-left sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, text }) => (
-            <div key={title}>
-              <Icon className="size-5" />
-              <p className="mt-3 font-medium">{title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+      {/* How it works */}
+      <section className="mx-auto max-w-5xl px-6 py-20">
+        <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
+        <div className="mt-12 grid gap-10 sm:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <div key={step.title} className="text-center">
+              <span className="mx-auto flex size-10 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
+                {i + 1}
+              </span>
+              <p className="mt-4 font-medium">{step.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{step.text}</p>
             </div>
           ))}
         </div>
-      </main>
+      </section>
+
+      {/* Tools */}
+      <section className="bg-muted/40 py-20">
+        <div className="mx-auto max-w-5xl px-6 text-center">
+          <h2 className="text-3xl font-semibold tracking-tight">Works with the tools you use</h2>
+          <div className="mt-10 flex flex-wrap justify-center gap-3">
+            {TOOLS.map(({ icon: Icon, name }) => (
+              <span key={name} className="flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm">
+                <Icon className="size-4 text-primary" /> {name}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Final call to action */}
+      <section className="mx-auto max-w-3xl px-6 py-24 text-center">
+        <h2 className="text-3xl font-semibold tracking-tight">Build your first agent team in a minute.</h2>
+        <div className="mt-8">
+          <AuthButtons signedIn={!!session} />
+        </div>
+      </section>
+
+      <footer className="border-t py-8 text-center text-sm text-muted-foreground">Conexus</footer>
     </div>
   );
 }

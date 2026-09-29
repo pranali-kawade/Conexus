@@ -10,11 +10,11 @@ export default function ToolNode({ id, data, selected }: NodeProps<ToolFlowNode>
     >
       <RunningBadge id={id} />
       <Handle type="target" position={Position.Top} id={HANDLE.in} />
-      <span className="flex size-6 items-center justify-center rounded-md bg-emerald-100 text-emerald-700">
+      <span className="flex size-6 items-center justify-center rounded-md bg-rose-100 text-rose-700">
         <Wrench className="size-3.5" />
       </span>
       <div>
-        <span className="rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-emerald-700">
+        <span className="rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-rose-700">
           TOOL
         </span>
         <p className="mt-0.5 text-sm font-medium">{data.name}</p>

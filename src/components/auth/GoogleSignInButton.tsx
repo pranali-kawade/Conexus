@@ -6,10 +6,10 @@ import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { signIn } from "@/lib/auth-client";
 
-type Props = { label: string; variant?: "default" | "outline" };
+type Props = { label: string; variant?: "default" | "outline"; className?: string };
 
 // Sign up and log in are the same Google flow: the first sign-in creates the account.
-export default function GoogleSignInButton({ label, variant = "default" }: Props) {
+export default function GoogleSignInButton({ label, variant = "default", className }: Props) {
   const [isLoading, setIsLoading] = useState(false);
 
   async function handleClick() {
@@ -29,7 +29,7 @@ export default function GoogleSignInButton({ label, variant = "default" }: Props
   }
 
   return (
-    <Button size="lg" variant={variant} className="w-full" onClick={handleClick} disabled={isLoading}>
+    <Button size="lg" variant={variant} className={className} onClick={handleClick} disabled={isLoading}>
       {isLoading && <Loader2 className="animate-spin" />}
       {label}
     </Button>
