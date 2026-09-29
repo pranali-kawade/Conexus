@@ -1112,3 +1112,13 @@ One entry per task: files changed, how to test it, and what was built and why.
   sign-in creates the account). The sign-in button used to ignore Better Auth's returned error, so a
   failure looked like "nothing happened"; it now shows a spinner while starting and a toast with the error.
   `devIndicators: false` hides the Next.js dev-tools button.
+
+## Update: sign-in robustness, livelier home page
+- Files: `server.ts`, `src/components/auth/GoogleSignInButton.tsx`, `src/app/(public)/page.tsx`
+- Test: `npm run dev`, open http://localhost:3000, click "Sign up with Google" — the browser goes to Google.
+  If it can't, a red toast says why (and the server terminal has Better Auth's log line).
+- What & why: `server.ts` now creates the HTTP server first and passes it to `next({ httpServer })`, and
+  Socket.io uses `destroyUpgrade: false`. By default Socket.io closes every websocket that isn't its own
+  after 1 s, which could cut Next's dev (hot-reload) connection and keep reloading the page, so clicks
+  seemed to do nothing. The sign-in button also catches network errors now, so it can't get stuck
+  silently. The home page lost its footer and gained a soft gradient glow, a gradient headline and icon cards.

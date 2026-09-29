@@ -15,13 +15,17 @@ export default function GoogleSignInButton({ label, variant = "default" }: Props
   async function handleClick() {
     setIsLoading(true);
     // On success Better Auth redirects the browser to Google. On failure it returns an error instead of
-    // throwing, which used to be ignored (the button seemed to do nothing), so we show it.
-    const { error } = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
-    if (error) {
+    // throwing (and a network failure throws), so both are shown to the user.
+    try {
+      const { error } = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
+      if (!error) return; // the browser is on its way to Google
       console.error("[auth] Google sign-in failed:", error);
-      toast.error(error.message ?? "Could not start Google sign-in. Check the server console.");
-      setIsLoading(false);
+      toast.error(error.message || `Google sign-in failed (${error.status}). Check the server terminal.`);
+    } catch (error) {
+      console.error("[auth] Google sign-in failed:", error);
+      toast.error("Could not reach the server. Is `npm run dev` running?");
     }
+    setIsLoading(false);
   }
 
   return (

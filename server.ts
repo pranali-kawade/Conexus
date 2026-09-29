@@ -8,15 +8,19 @@ import { Server } from "socket.io";
 const port = Number(process.env.PORT ?? 3000);
 const dev = process.env.NODE_ENV !== "production";
 
-const app = next({ dev, port });
-const handle = app.getRequestHandler();
-await app.prepare();
-
+// The HTTP server is created first and given to Next, so Next attaches its own websocket handler
+// (dev hot reload) to it right away.
 const httpServer = createServer((req, res) => {
   handle(req, res);
 });
 
-const io = new Server(httpServer);
+const app = next({ dev, port, httpServer });
+const handle = app.getRequestHandler();
+await app.prepare();
+
+// destroyUpgrade: false — by default Socket.io closes every websocket that isn't its own after 1 second,
+// which can cut Next's dev connection and make the page keep reloading.
+const io = new Server(httpServer, { destroyUpgrade: false });
 // API routes emit through this instance (see src/lib/socket.ts).
 (globalThis as typeof globalThis & { io?: Server }).io = io;
 
