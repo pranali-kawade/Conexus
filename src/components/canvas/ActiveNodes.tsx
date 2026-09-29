@@ -13,7 +13,7 @@ export function RunningBadge({ id }: { id: string }) {
   if (!active.has(id)) return null;
   return (
     <span className="absolute -top-2 -right-2 flex size-6 items-center justify-center rounded-full border bg-background shadow">
-      <Loader2 className="size-3.5 animate-spin text-primary" />
+      <Loader2 className="size-3.5 animate-spin text-primary-foreground" />
     </span>
   );
 }

@@ -19,7 +19,7 @@ export default function TodoList() {
         {todos.map((todo) => (
           <li key={todo.id} className="flex items-start gap-2">
             {todo.status === "completed" && <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />}
-            {todo.status === "in_progress" && <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-primary" />}
+            {todo.status === "in_progress" && <Loader2 className="mt-0.5 size-4 shrink-0 animate-spin text-primary-foreground" />}
             {todo.status === "pending" && <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />}
             <span className={todo.status === "completed" ? "text-muted-foreground line-through" : ""}>{todo.content}</span>
           </li>

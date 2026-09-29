@@ -108,7 +108,7 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
   issue inside `@langchain/cerebras`; it only affects code that passes its own buffer to `uuid`, which
   LangChain doesn't do, and there is no fixed version yet.
 - **UI colours** No gradients and no purple/violet anywhere (team preference). One theme for the whole app: the
-  accent is emerald, set once as `--primary` in `globals.css`; canvas nodes: manager = primary, worker = sky,
+  accent is a pastel mint green (dark-green text on it), set once as `--primary` in `globals.css`; canvas nodes: manager = primary, worker = sky,
   model = amber, tool = rose. The manager node uses the
   neutral `primary` colour.
 - **Home page update** `/login` was removed: the home page (`/`) holds sign-up/log-in. "Sign up" and "Log in"
