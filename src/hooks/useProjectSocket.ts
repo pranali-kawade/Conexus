@@ -5,7 +5,7 @@ import { io, type Socket } from "socket.io-client";
 import type { ServerEvents } from "@/lib/socket";
 
 type ListenEvents = { [E in keyof ServerEvents]: (data: ServerEvents[E]) => void };
-type EmitEvents = { join: (projectId: string) => void; leave: (projectId: string) => void };
+type EmitEvents = { join: (projectId: string) => void };
 
 export type ProjectSocket = Socket<ListenEvents, EmitEvents>;
 

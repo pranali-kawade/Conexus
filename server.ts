@@ -38,10 +38,7 @@ io.on("connection", (socket) => {
       console.error("[socket] join check failed:", error);
     }
   });
-
-  socket.on("leave", async (projectId: unknown) => {
-    if (typeof projectId === "string") await socket.leave(`project:${projectId}`);
-  });
+  // No "leave" handler: Socket.io removes a socket from its rooms automatically when it disconnects.
 });
 
 httpServer.listen(port, () => {
