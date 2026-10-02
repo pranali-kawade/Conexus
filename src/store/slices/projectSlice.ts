@@ -41,6 +41,11 @@ export const updateProjectName = createAsyncThunk(
   }
 );
 
+export const deleteProject = createAsyncThunk("projects/deleteProject", async (id: string) => {
+  await makeHttpRequest<{ ok: true }>(`/api/projects/${id}`, { method: "DELETE" });
+  return id;
+});
+
 const projectSlice = createSlice({
   name: "projects",
   initialState,
@@ -80,6 +85,10 @@ const projectSlice = createSlice({
       })
       .addCase(updateProjectName.rejected, (state, action) => {
         state.error = action.error.message ?? "Could not rename project";
+      })
+      // deleteProject: remove the card from the list.
+      .addCase(deleteProject.fulfilled, (state, action) => {
+        state.items = state.items.filter((p) => p.id !== action.payload);
       });
   },
 });

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
+import { toast } from "react-toastify";
 import ProjectCard from "@/components/dashboard/ProjectCard";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { fetchProjects } from "@/store/slices/projectSlice";
+import { deleteProject, fetchProjects } from "@/store/slices/projectSlice";
 
 const PAGE_SIZE = 12;
 
@@ -17,13 +18,29 @@ export default function ProjectList() {
     dispatch(fetchProjects({ skip: 0, limit: PAGE_SIZE }));
   }, [dispatch]);
 
+  async function handleDelete(id: string, name: string) {
+    if (!window.confirm(`Delete "${name}"? Its workflow, chat history and uploaded files will be removed.`)) return;
+    try {
+      await dispatch(deleteProject(id)).unwrap();
+      toast.success(`Deleted "${name}"`);
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  }
+
   return (
     <div>
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {items.map((project) => (
-          <ProjectCard key={project.id} id={project.id} name={project.name} updatedAt={project.updatedAt} />
+          <ProjectCard
+            key={project.id}
+            id={project.id}
+            name={project.name}
+            updatedAt={project.updatedAt}
+            onDelete={() => handleDelete(project.id, project.name)}
+          />
         ))}
         {isPending &&
           Array.from({ length: 4 }, (_, i) => <Skeleton key={`skeleton-${i}`} className="h-[88px] rounded-xl" />)}

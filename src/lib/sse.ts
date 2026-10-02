@@ -11,21 +11,32 @@ export type StreamEvent =
 type Send = (event: StreamEvent) => void;
 
 // Wraps `run` in a Server-Sent Events response. `run` sends events; afterwards a `done` event is sent, or an
-// `error` event if it threw, and the stream is closed.
+// `error` event if it threw, and the stream is closed. If the user presses Stop, the browser cancels the
+// stream: we stop writing to it (the route also passes req.signal to the agents, which ends the run).
 export function sseResponse(run: (send: Send) => Promise<void>): Response {
   const encoder = new TextEncoder();
+  let cancelled = false;
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send: Send = (event) => controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      const send: Send = (event) => {
+        if (!cancelled) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+      };
       try {
         await run(send);
         send({ type: "done" });
       } catch (error) {
-        console.error("[sse] run failed:", error);
-        send({ type: "error", message: error instanceof Error ? error.message : "The run failed" });
+        if (cancelled) {
+          console.log("[sse] run stopped by the user");
+        } else {
+          console.error("[sse] run failed:", error);
+          send({ type: "error", message: error instanceof Error ? error.message : "The run failed" });
+        }
       } finally {
-        controller.close();
+        if (!cancelled) controller.close();
       }
+    },
+    cancel() {
+      cancelled = true;
     },
   });
 

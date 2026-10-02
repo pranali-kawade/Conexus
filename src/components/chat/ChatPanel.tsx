@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Paperclip, Send } from "lucide-react";
+import { Loader2, Paperclip, Send, Square } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { toast } from "react-toastify";
 import remarkGfm from "remark-gfm";
@@ -34,6 +34,8 @@ export default function ChatPanel({ projectId, socket }: Props) {
   const bottomRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  // Lets the Stop button cancel the answer that is streaming right now.
+  const abortRef = useRef<AbortController | null>(null);
 
   // Paperclip: upload a PDF to /api/rag/upload (T6.9) so chat_pdf and search_memory can use it.
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -110,14 +112,23 @@ export default function ChatPanel({ projectId, socket }: Props) {
     dispatch(addMessage({ role: "assistant", content: "" }));
     dispatch(setStreaming(true));
 
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      await startStream("/api/agents/stream", { projectId, message }, (event) => {
-        if (event.type === "token") queueRef.current += event.content;
-        if (event.type === "error") queueRef.current += `\n\n**Error:** ${event.message}`;
-      });
+      await startStream(
+        "/api/agents/stream",
+        { projectId, message },
+        (event) => {
+          if (event.type === "token") queueRef.current += event.content;
+          if (event.type === "error") queueRef.current += `\n\n**Error:** ${event.message}`;
+        },
+        controller.signal
+      );
     } catch (error) {
-      queueRef.current += `**Error:** ${(error as Error).message}`;
+      // Pressing Stop aborts the request on purpose; that's not an error to show.
+      if (!controller.signal.aborted) queueRef.current += `**Error:** ${(error as Error).message}`;
     } finally {
+      abortRef.current = null;
       dispatch(setStreaming(false));
     }
   }
@@ -167,9 +178,15 @@ export default function ChatPanel({ projectId, socket }: Props) {
           onChange={(e) => setInput(e.target.value)}
           disabled={isStreaming}
         />
-        <Button type="submit" size="icon" aria-label="Send" disabled={isStreaming || !input.trim()}>
-          <Send />
-        </Button>
+        {isStreaming ? (
+          <Button type="button" size="icon" variant="outline" aria-label="Stop" title="Stop" onClick={() => abortRef.current?.abort()}>
+            <Square className="fill-current" />
+          </Button>
+        ) : (
+          <Button type="submit" size="icon" aria-label="Send" disabled={!input.trim()}>
+            <Send />
+          </Button>
+        )}
       </form>
     </div>
   );

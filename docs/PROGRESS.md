@@ -1122,3 +1122,18 @@ One entry per task: files changed, how to test it, and what was built and why.
   after 1 s, which could cut Next's dev (hot-reload) connection and keep reloading the page, so clicks
   seemed to do nothing. The sign-in button also catches network errors now, so it can't get stuck
   silently. The home page lost its footer and gained a soft gradient glow, a gradient headline and icon cards.
+
+## Update: Stop button, delete project
+- Files: `src/hooks/useChatStream.ts`, `src/lib/sse.ts`, `src/app/api/agents/stream/route.ts`,
+  `src/app/api/agents/execute/route.ts`, `src/components/chat/ChatPanel.tsx`,
+  `src/components/execution/ExecutionChat.tsx`, `src/services/ProjectService.ts`,
+  `src/app/api/projects/[projectId]/route.ts` (DELETE), `src/store/slices/projectSlice.ts`,
+  `src/components/dashboard/ProjectCard.tsx`, `src/components/dashboard/ProjectList.tsx`
+- Test: send a long request and click the square Stop button (chat) or "Stop" (Execution) — the answer stops
+  where it is and the terminal logs `[sse] run stopped by the user`. On the dashboard, hover a card, click the
+  trash icon, confirm — the card disappears; reloading doesn't bring it back.
+- What & why: Stop uses an `AbortController`: aborting cancels the browser's `fetch`, the server's
+  `req.signal` fires, and that signal is passed to the LangGraph run, so the agents stop too (no more LLM
+  calls). `sseResponse` stops writing once the browser has cancelled. Delete removes the project (only the
+  owner's), then its workspace folder, its `ParentChunk` documents and its Pinecone namespace, so no orphaned
+  data is left. A browser confirm dialog prevents accidental deletes.

@@ -46,7 +46,7 @@ export const POST = withHeaderHandler(
       // agents). recursionLimit caps the number of graph steps so a run can't loop forever.
       const chunks = await graph.stream(
         { messages: [new HumanMessage(message)], projectId },
-        { streamMode: "messages", recursionLimit: 25, configurable: { projectId, userId: user.id, memoryContext } }
+        { streamMode: "messages", recursionLimit: 25, signal: req.signal, configurable: { projectId, userId: user.id, memoryContext } }
       );
       const answer = await forwardAnswerTokens(chunks, send);
       await appendMessage(projectId, "assistant", answer);

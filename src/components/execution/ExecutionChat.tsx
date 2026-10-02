@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Play } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,8 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
   const [input, setInput] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+  // Lets the Stop button cancel the run that is streaming right now.
+  const abortRef = useRef<AbortController | null>(null);
 
   // Follow the newest text: scroll whenever a message is added or the last one grows (same as T4.9).
   const lastContent = messages[messages.length - 1]?.content;
@@ -58,14 +60,23 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
     setInput("");
     setMessages([...history, { role: "assistant", content: "" }]);
     setIsRunning(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      await startStream("/api/agents/execute", { projectId, messages: history.slice(-20) }, (event) => {
-        if (event.type === "token") appendToLast(event.content);
-        if (event.type === "error") appendToLast(`\n\n**Error:** ${event.message}`);
-      });
+      await startStream(
+        "/api/agents/execute",
+        { projectId, messages: history.slice(-20) },
+        (event) => {
+          if (event.type === "token") appendToLast(event.content);
+          if (event.type === "error") appendToLast(`\n\n**Error:** ${event.message}`);
+        },
+        controller.signal
+      );
     } catch (error) {
-      appendToLast(`**Error:** ${(error as Error).message}`);
+      // Pressing Stop aborts the request on purpose; that's not an error to show.
+      if (!controller.signal.aborted) appendToLast(`**Error:** ${(error as Error).message}`);
     } finally {
+      abortRef.current = null;
       setIsRunning(false);
     }
   }
@@ -113,10 +124,17 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
           onChange={(e) => setInput(e.target.value)}
           disabled={isRunning}
         />
-        <Button type="submit" disabled={isRunning || !input.trim()}>
-          {isRunning ? <Loader2 className="animate-spin" /> : <Play />}
-          Run
-        </Button>
+        {isRunning ? (
+          <Button type="button" variant="outline" onClick={() => abortRef.current?.abort()}>
+            <Square className="fill-current" />
+            Stop
+          </Button>
+        ) : (
+          <Button type="submit" disabled={!input.trim()}>
+            <Play />
+            Run
+          </Button>
+        )}
       </form>
     </div>
   );

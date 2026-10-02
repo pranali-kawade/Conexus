@@ -67,6 +67,14 @@ export class ProjectService {
     return project ? toDTO(project) : null;
   }
 
+  // Deletes the user's project. Returns false when there was no such project for this user.
+  async deleteProject(id: string, userId: string): Promise<boolean> {
+    if (!isValidObjectId(id)) return false;
+    await connectDB();
+    const deleted = await Project.findOneAndDelete({ _id: id, userId }).lean();
+    return deleted !== null;
+  }
+
   // Saves an AgentTree that the caller has already validated with the Zod schema.
   async updateTree(id: string, userId: string, agentTree: AgentTree): Promise<ProjectDTO | null> {
     if (!isValidObjectId(id)) return null;

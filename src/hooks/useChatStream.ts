@@ -8,11 +8,12 @@ import type { StreamEvent } from "@/lib/sse";
 // (This is the one kind of frontend call that doesn't use makeHttpRequest: it needs the raw body stream.)
 export function useChatStream() {
   const startStream = useCallback(
-    async (url: string, body: unknown, onEvent: (event: StreamEvent) => void) => {
+    async (url: string, body: unknown, onEvent: (event: StreamEvent) => void, signal?: AbortSignal) => {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
+        signal, // aborting it (Stop button) cancels the request and the stream
       });
 
       if (!res.ok || !res.body) {
