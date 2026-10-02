@@ -20,10 +20,10 @@ export default function GoogleSignInButton({ label, variant = "default", classNa
       const { error } = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
       if (!error) return; // the browser is on its way to Google
       console.error("[auth] Google sign-in failed:", error);
-      toast.error(error.message || `Google sign-in failed (${error.status}). Check the server terminal.`);
+      toast.error(error.message || "Google sign-in failed.");
     } catch (error) {
       console.error("[auth] Google sign-in failed:", error);
-      toast.error("Could not reach the server. Is `npm run dev` running?");
+      toast.error("Could not reach the server.");
     }
     setIsLoading(false);
   }
