@@ -61,10 +61,10 @@ export default function ExecutionChat({ projectId, isActive }: Props) {
     try {
       await startStream("/api/agents/execute", { projectId, messages: history.slice(-20) }, (event) => {
         if (event.type === "token") appendToLast(event.content);
-        if (event.type === "error") appendToLast(`\n\n**Error:** ${event.message}`);
+        if (event.type === "error") appendToLast(`\n\n_${event.message}_`);
       });
     } catch (error) {
-      appendToLast(`**Error:** ${(error as Error).message}`);
+      appendToLast(`_${(error as Error).message}_`);
     } finally {
       setIsRunning(false);
     }

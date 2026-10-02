@@ -1,20 +1,19 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import { withAuth } from "@/lib/api/withAuth";
-import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { badRequest, withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { agentTreeSchema } from "@/lib/agentTree/schema";
 import { ProjectService } from "@/services/ProjectService";
 
 type Ctx = { params: Promise<{ projectId: string }> };
 
 // PUT /api/projects/[projectId]/tree  body: AgentTree → { project }
-// Invalid trees get a 400 with Zod's messages so the user (or agent) can see what to fix.
+// Invalid trees get a 400 with a plain message (the Zod details are logged on the server).
 export const PUT = withHeaderHandler(
   withAuth(async (req, ctx: Ctx, user) => {
     const { projectId } = await ctx.params;
     const parsed = agentTreeSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
+      return badRequest(parsed.error, "This workflow can't be saved yet. Make sure every agent has a name and the chat input is connected.");
     }
 
     const project = await ProjectService.getInstance().updateTree(projectId, user.id, parsed.data);

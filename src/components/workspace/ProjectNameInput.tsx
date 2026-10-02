@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { useAppDispatch } from "@/store/hooks";
 import { updateProjectName } from "@/store/slices/projectSlice";
 
@@ -22,7 +23,7 @@ export default function ProjectNameInput({ id, savedName, onSaved }: Props) {
       onSaved(project.name);
       setName(project.name);
     } catch (error) {
-      alert((error as Error).message);
+      toast.error((error as Error).message);
       setName(savedName);
     }
   }

@@ -39,10 +39,14 @@ export const POST = withHeaderHandler(
     try {
       pages = await new PDFLoader(file).load();
     } catch (error) {
-      return NextResponse.json({ error: `Could not read the PDF: ${(error as Error).message}` }, { status: 400 });
+      console.error("[upload] PDF could not be read:", error);
+      return NextResponse.json({ error: "We couldn't read this PDF. Please try another file." }, { status: 400 });
     }
     if (pages.length === 0) {
-      return NextResponse.json({ error: "No text found in the PDF (is it a scanned image?)" }, { status: 400 });
+      return NextResponse.json(
+        { error: "This PDF has no selectable text (it may be a scanned image). Please try another file." },
+        { status: 400 }
+      );
     }
 
     // Keep only the file name as metadata; the loader's nested PDF info isn't needed.

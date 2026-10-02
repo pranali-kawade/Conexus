@@ -3,7 +3,7 @@ import { z } from "zod";
 import { buildTreeAgent } from "@/agent/executeTree";
 import { agentTreeSchema } from "@/lib/agentTree/schema";
 import { withAuth } from "@/lib/api/withAuth";
-import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { badRequest, withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { emitToProject } from "@/lib/socket";
 import { forwardAnswerTokens, sseResponse } from "@/lib/sse";
 import { ProjectService } from "@/services/ProjectService";
@@ -23,7 +23,7 @@ export const POST = withHeaderHandler(
   withAuth(async (req, _ctx, user) => {
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
+      return badRequest(parsed.error);
     }
     const { projectId, messages } = parsed.data;
 

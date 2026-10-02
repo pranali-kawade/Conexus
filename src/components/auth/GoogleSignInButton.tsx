@@ -15,15 +15,15 @@ export default function GoogleSignInButton({ label, variant = "default", classNa
   async function handleClick() {
     setIsLoading(true);
     // On success Better Auth redirects the browser to Google. On failure it returns an error instead of
-    // throwing (and a network failure throws), so both are shown to the user.
+    // throwing (and a network failure throws). Either way the details are logged and the user sees a plain message.
     try {
       const { error } = await signIn.social({ provider: "google", callbackURL: "/dashboard" });
       if (!error) return; // the browser is on its way to Google
       console.error("[auth] Google sign-in failed:", error);
-      toast.error(error.message || `Google sign-in failed (${error.status}). Check the server terminal.`);
+      toast.error("We couldn't sign you in right now. Please try again in a moment.");
     } catch (error) {
       console.error("[auth] Google sign-in failed:", error);
-      toast.error("Could not reach the server. Is `npm run dev` running?");
+      toast.error("Can't reach Conexus right now. Check your connection and try again.");
     }
     setIsLoading(false);
   }

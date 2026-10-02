@@ -114,3 +114,11 @@ Small choices made where a task was unclear. Each entry: task, decision, reason.
 - **Home page update** `/login` was removed: the home page (`/`) holds sign-up/log-in. "Sign up" and "Log in"
   are the same Google OAuth flow (Better Auth creates the user on first sign-in), shown as two buttons as
   requested. Logged-out users of private pages are sent to `/`.
+- **Product errors** Users never see technical errors. API routes send only friendly messages
+  (`withHeaderHandler` → "Something went wrong. Please try again."; `badRequest` logs Zod details and returns a
+  plain sentence); the SSE stream sends a plain apology; `makeHttpRequest`/`useChatStream` turn network failures
+  into "Can't reach Conexus right now..."; `src/app/error.tsx` replaces crashed pages with a calm "Try again"
+  page. All technical details go to `console.error` (server terminal or browser console).
+- **Unreachable database** Pages check the session with `getSessionSafely` (signed out on failure) and MongoDB
+  gives up after 5 s (`serverSelectionTimeoutMS`) instead of 30 s. `server.ts` was renamed to `server.mts` so
+  Node knows it is an ES module (removes the MODULE_TYPELESS_PACKAGE_JSON warning).

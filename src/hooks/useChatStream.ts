@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { GENERIC_ERROR, NETWORK_ERROR } from "@/helpers/makeHttpRequest";
 import type { StreamEvent } from "@/lib/sse";
 
 // Reads an SSE stream (the chat at /api/agents/stream, or a workflow run at /api/agents/execute) and calls
@@ -9,15 +10,23 @@ import type { StreamEvent } from "@/lib/sse";
 export function useChatStream() {
   const startStream = useCallback(
     async (url: string, body: unknown, onEvent: (event: StreamEvent) => void) => {
-      const res = await fetch(url, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
+      // Thrown errors always carry a message that is safe to show; details go to the console.
+      let res: Response;
+      try {
+        res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } catch (error) {
+        console.error(`[stream] ${url} failed:`, error);
+        throw new Error(NETWORK_ERROR);
+      }
 
       if (!res.ok || !res.body) {
         const data: { error?: string } = await res.json().catch(() => ({}));
-        throw new Error(data.error ?? `Request failed with status ${res.status}`);
+        console.error(`[stream] ${url} → ${res.status}`, data);
+        throw new Error(data.error ?? GENERIC_ERROR);
       }
 
       const reader = res.body.getReader();
@@ -25,7 +34,14 @@ export function useChatStream() {
       let buffer = "";
 
       while (true) {
-        const { done, value } = await reader.read();
+        let chunk: ReadableStreamReadResult<Uint8Array>;
+        try {
+          chunk = await reader.read();
+        } catch (error) {
+          console.error(`[stream] ${url} connection dropped:`, error);
+          throw new Error(NETWORK_ERROR);
+        }
+        const { done, value } = chunk;
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
 

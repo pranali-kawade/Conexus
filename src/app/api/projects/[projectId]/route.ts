@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withAuth } from "@/lib/api/withAuth";
-import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { badRequest, withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { ProjectService } from "@/services/ProjectService";
 
 type Ctx = { params: Promise<{ projectId: string }> };
@@ -28,7 +28,7 @@ export const PUT = withHeaderHandler(
     const { projectId } = await ctx.params;
     const parsed = renameSchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return NextResponse.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
+      return badRequest(parsed.error);
     }
 
     const project = await ProjectService.getInstance().updateProject(projectId, user.id, parsed.data);
