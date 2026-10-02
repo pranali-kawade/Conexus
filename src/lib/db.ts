@@ -14,7 +14,8 @@ export async function connectDB(): Promise<typeof mongoose> {
   }
 
   if (!cache.promise) {
-    cache.promise = mongoose.connect(process.env.MONGODB_URI).then((conn) => {
+    // Give up after 5 s instead of the default 30 s when the database can't be reached.
+    cache.promise = mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 }).then((conn) => {
       console.log("[db] MongoDB connected");
       return conn;
     });

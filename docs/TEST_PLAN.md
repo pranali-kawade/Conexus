@@ -10,7 +10,7 @@ the result.
 1. `.env.local` has every variable in `docs/SETUP.md` section 2 (compare names only).
 2. Google Console steps in `docs/SETUP.md` sections 1 and 1b are done; you have signed out and in again.
 3. The Pinecone index exists: dimension 1024, metric cosine.
-4. `npm install` then `npm run dev` (not `next dev`: Socket.io lives in `server.ts`).
+4. `npm install` then `npm run dev` (not `next dev`: Socket.io lives in `server.mts`).
    The console prints `> Conexus ready on http://localhost:3000 (dev, Socket.io on)`.
 5. Log in at http://localhost:3000, create a project with "+ New Project".
 6. Have ready: a small text PDF (not a scan), a Google Sheet you own (copy its id from the URL

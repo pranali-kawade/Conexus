@@ -15,7 +15,7 @@ export function useProjectSocket(projectId: string): ProjectSocket | null {
   const [socket, setSocket] = useState<ProjectSocket | null>(null);
 
   useEffect(() => {
-    const s: ProjectSocket = io(); // same origin as the page (server.ts)
+    const s: ProjectSocket = io(); // same origin as the page (server.mts)
     // Join on every (re)connect (rooms are forgotten when a connection drops), and only hand the socket
     // to components once it is connected.
     const onConnect = () => {

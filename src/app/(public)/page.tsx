@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import { Button } from "@/components/ui/button";
-import { auth } from "@/lib/auth";
+import { getSessionSafely } from "@/lib/auth";
 
 const STEPS = [
   { icon: MessageSquare, title: "Describe", text: "Say what you need in plain English. No code, no setup." },
@@ -97,7 +97,7 @@ function Preview() {
 
 // Home page: what Conexus is, then sign up / log in.
 export default async function HomePage() {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSessionSafely(await headers());
 
   return (
     <div className="min-h-screen">

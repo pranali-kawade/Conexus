@@ -14,7 +14,7 @@ needed before the feature works.
    server-external package, which is the documented fix, but nobody has run it yet. If the first PDF
    upload fails with a pdf.js "worker" or "module not found" error, tell Claude Code the exact error.
 5. **Socket.io + Next dev untested (T10.1).** API routes reach the Socket.io server through `globalThis.io`,
-   which works when Next runs its route handlers in the same Node process as `server.ts` (the normal
+   which works when Next runs its route handlers in the same Node process as `server.mts` (the normal
    custom-server setup). If live updates never arrive (no `tool-start` frames in the browser's websocket)
    while the console shows `[tool] start ...`, tell Claude Code; the fallback is emitting through a small
    internal HTTP endpoint on the server. Also: use `npm run dev` (not `next dev`), otherwise there is no

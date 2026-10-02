@@ -11,7 +11,7 @@ export type ServerEvents = {
   "tree-updated": Record<string, never>;
 };
 
-// server.ts creates the Socket.io server and stores it on globalThis, because API routes are loaded by
+// server.mts creates the Socket.io server and stores it on globalThis, because API routes are loaded by
 // Next.js separately and can't import it directly.
 const g = globalThis as typeof globalThis & { io?: Server };
 

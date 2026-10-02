@@ -1,10 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
-import { auth } from "@/lib/auth";
+import { getSessionSafely } from "@/lib/auth";
 
 export default async function PrivateLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth.api.getSession({ headers: await headers() });
+  const session = await getSessionSafely(await headers());
   if (!session) redirect("/");
 
   return (
