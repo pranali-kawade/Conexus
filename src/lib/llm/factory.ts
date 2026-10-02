@@ -15,10 +15,13 @@ export const MAX_TOKENS = {
 // tokens from tagged models (not from compression, summaries or sub-agents).
 export const ANSWER_TAG = "conexus:answer";
 
+// Used when no model is named in .env.local (Cerebras model that supports tool calling).
+const CEREBRAS_DEFAULT_MODEL = "gpt-oss-120b";
+
 // Default model per provider (used when a caller doesn't name one, e.g. an AgentTree node without a model name).
 const DEFAULT_MODELS: Record<Provider, string | undefined> = {
   fireworks: process.env.FIREWORKS_MODEL,
-  cerebras: process.env.CEREBRAS_MODEL,
+  cerebras: process.env.CEREBRAS_MODEL || CEREBRAS_DEFAULT_MODEL,
 };
 
 // Returns a LangChain chat model. The API keys are read by the provider packages from
@@ -46,12 +49,11 @@ export function getModel(
 }
 
 function defaultProvider(): Provider {
-  return process.env.LLM_PROVIDER === "cerebras" ? "cerebras" : "fireworks";
+  return process.env.LLM_PROVIDER === "fireworks" ? "fireworks" : "cerebras";
 }
 
 // Cheap model: memoryAgent, summaries and compression.
 export function getSmallModel(maxTokens: number = MAX_TOKENS.chat, tags: string[] = []): BaseChatModel {
-  if (!process.env.LLM_SMALL_MODEL) throw new Error("LLM_SMALL_MODEL is not set in .env.local");
   return getModel(defaultProvider(), process.env.LLM_SMALL_MODEL, maxTokens, tags);
 }
 
@@ -64,6 +66,5 @@ export function getVisionModel(maxTokens: number = MAX_TOKENS.summary): BaseChat
 
 // Larger model: only the agentBuilder uses it.
 export function getLargeModel(maxTokens: number = MAX_TOKENS.agentTree, tags: string[] = []): BaseChatModel {
-  if (!process.env.LLM_LARGE_MODEL) throw new Error("LLM_LARGE_MODEL is not set in .env.local");
   return getModel(defaultProvider(), process.env.LLM_LARGE_MODEL, maxTokens, tags);
 }

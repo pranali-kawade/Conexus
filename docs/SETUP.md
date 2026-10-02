@@ -50,9 +50,9 @@ The code reads these names through `process.env`. Check that `.env.local` uses e
 | `MONGODB_URI` | T2.1, T2.3 | MongoDB connection string |
 | `FIREWORKS_API_KEY` | T4.1 | Read by `@langchain/fireworks` |
 | `CEREBRAS_API_KEY` | T4.1 | Read by `@langchain/cerebras` |
-| `LLM_PROVIDER` | T4.1 | `fireworks` or `cerebras`: which one hosts the two models below (default `fireworks`) |
-| `LLM_SMALL_MODEL` | T4.1 | Cheap model: memoryAgent, summaries, compression |
-| `LLM_LARGE_MODEL` | T4.1 | Larger model: agentBuilder only |
+| `LLM_PROVIDER` | T4.1 | Optional. `fireworks` or `cerebras` (default `cerebras`) |
+| `LLM_SMALL_MODEL` | T4.1 | Optional. Cheap model (default: Cerebras `gpt-oss-120b`) |
+| `LLM_LARGE_MODEL` | T4.1 | Optional. agentBuilder model (default: Cerebras `gpt-oss-120b`) |
 | `FIREWORKS_MODEL` | T4.1 | Default Fireworks model for AgentTree nodes that don't name one |
 | `CEREBRAS_MODEL` | T4.1 | Default Cerebras model for AgentTree nodes that don't name one |
 | `PINECONE_API_KEY` | T6.1 | Pinecone key |
