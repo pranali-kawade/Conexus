@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { withAuth } from "@/lib/api/withAuth";
-import { badRequest, withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { ProjectService } from "@/services/ProjectService";
 
 const MAX_LIMIT = 50;
@@ -20,7 +20,7 @@ export const GET = withHeaderHandler(
       limit: params.get("limit") ?? undefined,
     });
     if (!parsed.success) {
-      return badRequest(parsed.error);
+      return NextResponse.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
     }
 
     const skip = parsed.data.skip;

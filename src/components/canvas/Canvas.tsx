@@ -90,10 +90,7 @@ function CanvasEditor({ projectId, agentTree, socket }: Props) {
           requestAnimationFrame(() => fitView());
           toast.info("The agent builder updated this workflow");
         })
-        .catch((error: unknown) => {
-          console.error("[canvas] reload after tree-updated failed:", error);
-          toast.error("Couldn't show the updated workflow. Please reload the page.");
-        });
+        .catch((error: Error) => toast.error(`Could not reload the workflow: ${error.message}`));
     };
 
     socket.on("node-active", onActive);

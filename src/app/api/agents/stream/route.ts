@@ -5,7 +5,7 @@ import { buildGraph } from "@/agent/graph";
 import { assemble } from "@/agent/memory/ContextAssembler";
 import { MemoryManager } from "@/agent/memory/MemoryManager";
 import { withAuth } from "@/lib/api/withAuth";
-import { badRequest, withHeaderHandler } from "@/lib/api/withHeaderHandler";
+import { withHeaderHandler } from "@/lib/api/withHeaderHandler";
 import { appendMessage } from "@/lib/chatHistory";
 import { forwardAnswerTokens, sseResponse } from "@/lib/sse";
 import { ProjectService } from "@/services/ProjectService";
@@ -20,7 +20,7 @@ export const POST = withHeaderHandler(
   withAuth(async (req, _ctx, user) => {
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) {
-      return badRequest(parsed.error);
+      return NextResponse.json({ error: z.prettifyError(parsed.error) }, { status: 400 });
     }
     const { projectId, message } = parsed.data;
 

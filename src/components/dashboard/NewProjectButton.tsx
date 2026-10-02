@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Plus } from "lucide-react";
-import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { useAppDispatch } from "@/store/hooks";
 import { createProject } from "@/store/slices/projectSlice";
@@ -20,7 +19,7 @@ export default function NewProjectButton() {
       const { id } = await dispatch(createProject()).unwrap();
       router.push(`/workflows/${id}`);
     } catch (error) {
-      toast.error((error as Error).message);
+      alert((error as Error).message);
       setIsCreating(false);
     }
   }

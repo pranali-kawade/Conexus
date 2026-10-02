@@ -21,9 +21,8 @@ export function sseResponse(run: (send: Send) => Promise<void>): Response {
         await run(send);
         send({ type: "done" });
       } catch (error) {
-        // The real error (model, database, API key...) is only logged; the user gets a plain sentence.
         console.error("[sse] run failed:", error);
-        send({ type: "error", message: "Sorry, something went wrong while answering. Please try again." });
+        send({ type: "error", message: error instanceof Error ? error.message : "The run failed" });
       } finally {
         controller.close();
       }
