@@ -4,7 +4,7 @@ import type { FlowNode } from "@/components/canvas/types";
 import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
 
 // Used when an agent has no model node connected: the provider's default model from env.
-const DEFAULT_MODEL: AgentNode["model"] = { provider: "fireworks", name: "" };
+const DEFAULT_MODEL: AgentNode["model"] = { provider: "cerebras", name: "" };
 
 // Rebuilds the nested AgentTree from the flat canvas (the reverse of buildNodes/buildEdges).
 // Starts at the agent connected to the chat input and follows edges downwards. Nodes that aren't

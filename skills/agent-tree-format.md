@@ -11,5 +11,5 @@ How to design the tree (the JSON rules are above; this is about structure).
 - **Names** are 1–3 words ("Sheet Logger"); **descriptions** are one sentence saying what it does.
   The manager sees each child as a tool called `ask_<child name>` with that description, so make the
   description say *when* to use the child.
-- **Models:** use `{ "provider": "fireworks", "name": "" }` unless the user asks for a specific model.
+- **Models:** use `{ "provider": "cerebras", "name": "" }` unless the user asks for a specific model.
 - Nesting deeper than 2 levels is never reached at run time. Keep it flat.

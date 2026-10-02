@@ -30,7 +30,7 @@ export function getEmbeddings(): CohereEmbeddings {
 export function getVectorStore(projectId: string): PineconeStore {
   if (!pinecone) pinecone = new Pinecone({ apiKey: requireEnv("PINECONE_API_KEY") });
   return new PineconeStore(getEmbeddings(), {
-    pineconeIndex: pinecone.index(requireEnv("PINECONE_INDEX")),
+    pineconeIndex: pinecone.index(requireEnv("PINECONE_INDEX_NAME")),
     namespace: projectId,
     maxRetries: 1,
   });

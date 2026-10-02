@@ -32,7 +32,7 @@ const EXAMPLE_TREE: AgentTree = {
     instructions:
       "You are a friendly weather assistant. For every question, ask the Weather Researcher for current data, " +
       "then answer in 2-3 sentences with the temperature in °C. If a city is ambiguous, ask which one.",
-    model: { provider: "fireworks", name: "" },
+    model: { provider: "cerebras", name: "" },
     tools: [],
     children: [
       {
@@ -43,7 +43,7 @@ const EXAMPLE_TREE: AgentTree = {
         instructions:
           "You find current weather information. Use web_search with the city name and 'weather today'. " +
           "Return the temperature, conditions and source URL as a short bullet list. Never invent numbers.",
-        model: { provider: "fireworks", name: "" },
+        model: { provider: "cerebras", name: "" },
         tools: ["web_search"],
         children: [],
       },

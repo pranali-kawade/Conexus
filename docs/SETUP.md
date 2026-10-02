@@ -56,7 +56,7 @@ The code reads these names through `process.env`. Check that `.env.local` uses e
 | `FIREWORKS_MODEL` | T4.1 | Default Fireworks model for AgentTree nodes that don't name one |
 | `CEREBRAS_MODEL` | T4.1 | Default Cerebras model for AgentTree nodes that don't name one |
 | `PINECONE_API_KEY` | T6.1 | Pinecone key |
-| `PINECONE_INDEX` | T6.1 | Name of the existing index (dimension 1024, metric cosine) |
+| `PINECONE_INDEX_NAME` | T6.1 | Name of the existing index (dimension 1024, metric cosine) |
 | `COHERE_API_KEY` | T6.1 | Cohere key |
 | `COHERE_EMBED_MODEL` | T6.1 | Must be `embed-english-v3.0` (1024 dimensions, matches the index) |
 | `EXA_API_KEY` | T11.5 | Exa web search key |
