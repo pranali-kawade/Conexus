@@ -18,7 +18,7 @@ import { saveAgentTreeTool } from "@/agent/tools/saveAgentTree";
 import { FS_TOOLS, spawnSubagentTool } from "@/agent/tools/subagent";
 import { readTodos, readTodosTool, writeTodosTool, type Todo } from "@/agent/tools/todos";
 import { TOOL_NAMES } from "@/agent/tools/toolNames";
-import { ANSWER_TAG, getLargeModel, getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
+import { ANSWER_TAG, defaultProvider, getLargeModel, getSmallModel, MAX_TOKENS } from "@/lib/llm/factory";
 
 // Graph state shared by both agents:
 //   messages  – the conversation for this run (MessagesAnnotation merges new messages by id)
@@ -34,8 +34,7 @@ type State = typeof GraphState.State;
 
 const TRANSFER_TOOL = "transfer_to_agent_builder";
 
-// A typed constant rather than an inline array: createAgent infers inline arrays as exact tuples, and this
-// mix of tool types then matches none of its overloads.
+// Use a typed list so LangChain accepts different tool schemas.
 const BUILDER_TOOLS: StructuredToolInterface[] = [
   ...FS_TOOLS,
   spawnSubagentTool,
@@ -51,7 +50,7 @@ If the user asks to create, build, change or fix agents, workflows or an agent t
 call ${TRANSFER_TOOL} with a short summary of what they want. For everything else, answer directly.
 Never mention the transfer, the other agent or tool names to the user.`;
 
-const AGENT_BUILDER_PROMPT = buildBuilderPrompt([...TOOL_NAMES]);
+const AGENT_BUILDER_PROMPT = buildBuilderPrompt([...TOOL_NAMES], defaultProvider());
 
 // Hand-off tool. returnDirect ends the memory agent's loop right after this call (no extra LLM call);
 // the graph then routes to agentBuilder.
@@ -62,8 +61,7 @@ const transferToAgentBuilder = tool(async ({ task }) => `Transferring to the age
   returnDirect: true,
 });
 
-// LangChain's built-in summarization middleware: once a run reaches 15 messages (e.g. many tool calls), the
-// oldest ones are summarized by the small model into one message and the last 6 are kept as they are.
+// Summarize long runs and keep the six most recent messages.
 function messageSummarization() {
   return summarizationMiddleware({
     model: getSmallModel(MAX_TOKENS.summary),
@@ -95,8 +93,7 @@ async function memoryAgentNode(state: State, config: LangGraphRunnableConfig) {
   return new Command({ goto: handedOff ? "agentBuilder" : END, update: { messages: result.messages } });
 }
 
-// agentBuilder: the larger model, a deep agent with file tools. It sees the user's messages plus the
-// memory agent's hand-off note (not the memory agent's internal tool calls).
+// The builder gets the user messages and the handoff note.
 async function agentBuilderNode(state: State, config: LangGraphRunnableConfig) {
   const handoff = [...state.messages]
     .reverse()

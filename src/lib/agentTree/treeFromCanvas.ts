@@ -1,15 +1,12 @@
 import type { Edge } from "@xyflow/react";
 import { isToolName, type ToolName } from "@/agent/tools/toolNames";
 import type { FlowNode } from "@/components/canvas/types";
-import type { AgentNode, AgentTree } from "@/lib/agentTree/schema";
-
-// Used when an agent has no model node connected: the provider's default model from env.
-const DEFAULT_MODEL: AgentNode["model"] = { provider: "cerebras", name: "" };
+import type { AgentNode, AgentTree, ModelChoice } from "@/lib/agentTree/schema";
 
 // Rebuilds the nested AgentTree from the flat canvas (the reverse of buildNodes/buildEdges).
 // Starts at the agent connected to the chat input and follows edges downwards. Nodes that aren't
 // connected to that tree are left out. Throws an Error with a user-readable message if there is no root.
-export function treeFromCanvas(nodes: FlowNode[], edges: Edge[]): AgentTree {
+export function treeFromCanvas(nodes: FlowNode[], edges: Edge[], defaultModel: ModelChoice): AgentTree {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const input = nodes.find((n) => n.type === "inputNode");
   const rootEdge = input && edges.find((e) => e.source === input.id);
@@ -26,7 +23,8 @@ export function treeFromCanvas(nodes: FlowNode[], edges: Edge[]): AgentTree {
     }
     visited.add(id);
 
-    let model = DEFAULT_MODEL;
+    let model = defaultModel;
+    const toolSettings: NonNullable<AgentNode["toolSettings"]> = {};
     const tools: ToolName[] = [];
     const children: AgentNode[] = [];
 
@@ -36,8 +34,11 @@ export function treeFromCanvas(nodes: FlowNode[], edges: Edge[]): AgentTree {
       if (target.type === "model") {
         model = { provider: target.data.provider, name: target.data.name };
       } else if (target.type === "tool") {
-        if (!isToolName(target.data.name)) throw new Error(`"${target.data.name}" is not a registered tool.`);
-        tools.push(target.data.name);
+        const { tool, name, description, instructions } = target.data;
+        if (!isToolName(tool)) throw new Error(`"${tool}" is not a registered tool.`);
+        if (tools.includes(tool)) throw new Error(`Connect only one ${tool} tool to ${node.data.name}.`);
+        tools.push(tool);
+        if (name !== tool || description || instructions) toolSettings[tool] = { name, description, instructions };
       } else if (target.type === "agent" || target.type === "subagent") {
         children.push(build(target.id));
       }
@@ -51,6 +52,7 @@ export function treeFromCanvas(nodes: FlowNode[], edges: Edge[]): AgentTree {
       instructions: node.data.instructions,
       model,
       tools,
+      ...(Object.keys(toolSettings).length ? { toolSettings } : {}),
       children,
       position: { x: Math.round(node.position.x), y: Math.round(node.position.y) },
     };

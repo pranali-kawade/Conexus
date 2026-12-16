@@ -1,42 +1,47 @@
 import { AIMessageChunk, type BaseMessage } from "@langchain/core/messages";
+import type { GoogleWrite } from "@/lib/google/writeApproval";
 import { ANSWER_TAG } from "@/lib/llm/factory";
 import { createStreamFilter, stripThinking } from "@/lib/sanitize";
 
 // Events sent to the browser, one per `data: <json>\n\n` line.
 export type StreamEvent =
   | { type: "token"; content: string }
+  | { type: "result"; content: string }
+  | ({ type: "approval"; id: string } & GoogleWrite)
+  | { type: "approval-closed"; id: string }
   | { type: "done" }
   | { type: "error"; message: string };
 
 type Send = (event: StreamEvent) => void;
 
-// Wraps `run` in a Server-Sent Events response. `run` sends events; afterwards a `done` event is sent, or an
-// `error` event if it threw, and the stream is closed. If the user presses Stop, the browser cancels the
-// stream: we stop writing to it (the route also passes req.signal to the agents, which ends the run).
-export function sseResponse(run: (send: Send) => Promise<void>): Response {
+// Stream updates to the browser. Closing the stream cancels the run.
+export function sseResponse(run: (send: Send, streamSignal: AbortSignal) => Promise<void>): Response {
   const encoder = new TextEncoder();
-  let cancelled = false;
+  const cancellation = new AbortController();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
       const send: Send = (event) => {
-        if (!cancelled) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+        if (!cancellation.signal.aborted) controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
       };
       try {
-        await run(send);
+        await run(send, cancellation.signal);
         send({ type: "done" });
       } catch (error) {
-        if (cancelled) {
+        if (cancellation.signal.aborted) {
           console.log("[sse] run stopped by the user");
         } else {
           console.error("[sse] run failed:", error);
           send({ type: "error", message: error instanceof Error ? error.message : "The run failed" });
         }
       } finally {
-        if (!cancelled) controller.close();
+        if (!cancellation.signal.aborted) {
+          controller.close();
+          cancellation.abort();
+        }
       }
     },
     cancel() {
-      cancelled = true;
+      cancellation.abort();
     },
   });
 
@@ -45,9 +50,7 @@ export function sseResponse(run: (send: Send) => Promise<void>): Response {
   });
 }
 
-// Reads a LangGraph `streamMode: "messages"` stream ([chunk, metadata] pairs) and forwards only tokens from
-// models tagged ANSWER_TAG, with <think>/<transfer> blocks removed even when split across chunks.
-// Logs every LLM call's token usage. Returns the full visible answer (for the chat log).
+// Stream only the visible answer and return it for chat history.
 export async function forwardAnswerTokens(
   chunks: AsyncIterable<[BaseMessage, Record<string, unknown>]>,
   send: Send

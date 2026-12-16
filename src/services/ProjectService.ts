@@ -1,5 +1,6 @@
 import { isValidObjectId } from "mongoose";
 import type { AgentTree } from "@/lib/agentTree/schema";
+import type { ChatMessage } from "@/lib/chatHistory";
 import { connectDB } from "@/lib/db";
 import Project from "@/models/Project";
 
@@ -8,7 +9,7 @@ export type ProjectDTO = {
   id: string;
   name: string;
   updatedAt: string;
-  agentTree: unknown; // saved AgentTree JSON, or null. The dashboard list leaves it out (null).
+  agentTree: unknown; // saved AgentTree JSON, or null
 };
 
 type ProjectRecord = { _id: unknown; name: string; updatedAt: Date; agentTree?: unknown };
@@ -43,8 +44,7 @@ export class ProjectService {
 
   async getProjects(userId: string, skip: number, limit: number): Promise<ProjectDTO[]> {
     await connectDB();
-    // The list doesn't need the (possibly large) agentTree, so it isn't loaded.
-    const projects = await Project.find({ userId }, { agentTree: 0 })
+    const projects = await Project.find({ userId })
       .sort({ updatedAt: -1 })
       .skip(skip)
       .limit(limit)
@@ -75,11 +75,34 @@ export class ProjectService {
     return deleted !== null;
   }
 
-  // Saves an AgentTree that the caller has already validated with the Zod schema.
-  async updateTree(id: string, userId: string, agentTree: AgentTree): Promise<ProjectDTO | null> {
+  async getExecutionHistory(id: string, userId: string, limit?: number): Promise<ChatMessage[] | null> {
     if (!isValidObjectId(id)) return null;
     await connectDB();
-    const project = await Project.findOneAndUpdate({ _id: id, userId }, { agentTree }, { returnDocument: "after" }).lean();
+    const query = Project.findOne({ _id: id, userId }).select("+executionHistory");
+    if (limit) query.slice("executionHistory", -limit);
+    const project = await query.lean();
+    return project ? (project.executionHistory ?? []).map(({ role, content }) => ({ role: role as ChatMessage["role"], content })) : null;
+  }
+
+  async appendExecutionTurn(id: string, userId: string, turn: ChatMessage[]): Promise<void> {
+    const result = await Project.updateOne({ _id: id, userId }, { $push: { executionHistory: { $each: turn } } }, { timestamps: false });
+    if (!result.matchedCount) throw new Error("Could not save execution history: project no longer exists.");
+  }
+
+  // Saves an AgentTree that the caller has already validated with the Zod schema.
+  async updateTree(id: string, userId: string, agentTree: AgentTree, suggestedName?: string): Promise<ProjectDTO | null> {
+    if (!isValidObjectId(id)) return null;
+    await connectDB();
+    const filter = { _id: id, userId };
+    if (suggestedName) {
+      const named = await Project.findOneAndUpdate(
+        { ...filter, name: "Untitled Project", agentTree: null },
+        { agentTree, name: suggestedName },
+        { returnDocument: "after" }
+      ).lean();
+      if (named) return toDTO(named);
+    }
+    const project = await Project.findOneAndUpdate(filter, { agentTree }, { returnDocument: "after" }).lean();
     return project ? toDTO(project) : null;
   }
 }

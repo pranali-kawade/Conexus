@@ -5,20 +5,12 @@ import { compress } from "@/lib/rag/compress";
 import { getVectorStore } from "@/lib/vector/pinecone";
 import ParentChunk from "@/models/ParentChunk";
 
-// Hybrid retrieval pipeline:
-//   1. vector search for child chunks (Pinecone, 1 Cohere embedQuery call)
-//   2. map children to their parentIds
-//   3. dedupe the parentIds (several children often share one parent)
-//   4. merge with BM25 keyword results over the parents (dedupe again)
-//   5. compress (one small-model call, only when more than 3 docs)
-//   6. return the top k
-// With onlyPdfs, only chunks from uploaded PDFs (source ends in ".pdf") are considered (used by chat_pdf).
+// Combine vector and keyword matches, then return the most relevant passages.
 export async function hybridRetrieve(projectId: string, query: string, k = 5, onlyPdfs = false): Promise<Document[]> {
   await connectDB();
   const isWanted = (source: unknown) => !onlyPdfs || String(source).toLowerCase().endsWith(".pdf");
 
-  // 1–3. Ask for extra children, since several usually point at the same parent (and more when some
-  // results will be filtered out).
+  // Fetch extra matches in case they point to the same passage.
   let children: Document[] = [];
   try {
     children = (await getVectorStore(projectId).similaritySearch(query, onlyPdfs ? k * 4 : k * 2)).filter((c) =>
@@ -40,7 +32,7 @@ export async function hybridRetrieve(projectId: string, query: string, k = 5, on
     if (p) vectorDocs.push(new Document({ pageContent: p.text, metadata: { parentId: id, source: p.source } }));
   }
 
-  // 4. Merge with BM25, skipping parents we already have.
+  // Add keyword matches that the vector search missed.
   const keywordDocs = await bm25Search(projectId, query, k, onlyPdfs);
   const merged: Document[] = [...vectorDocs];
   const seen = new Set(vectorDocs.map((d) => d.metadata.parentId));
@@ -51,7 +43,7 @@ export async function hybridRetrieve(projectId: string, query: string, k = 5, on
     }
   }
 
-  // 5–6. Compress at most 2k candidates (keeps the compression prompt small), then return the top k.
+  // Limit how much text goes to the compression model.
   const compressed = await compress(query, merged.slice(0, k * 2));
   return compressed.slice(0, k);
 }

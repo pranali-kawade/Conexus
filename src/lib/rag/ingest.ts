@@ -13,13 +13,8 @@ function sha256(text: string): string {
   return createHash("sha256").update(text).digest("hex");
 }
 
-// Parent-document ingestion:
-//   1. split each document into parents (~2000 chars)
-//   2. skip parents whose SHA-256 hash is already stored for this project (no re-embedding)
-//   3. split the new parents into children (~400 chars) that remember their parent's id
-//   4. embed only the children, batched, into Pinecone (namespace = projectId)
-//   5. save the parents in MongoDB
-// Every document needs `metadata.source`. Returns how many child chunks were embedded.
+// Embed small chunks for search and keep the larger passages in MongoDB.
+// Hashes let us skip text the project already indexed.
 export async function ingestDocuments(projectId: string, docs: Document[]): Promise<number> {
   await connectDB();
 
@@ -82,7 +77,7 @@ function htmlToText(html: string): string {
     .trim();
 }
 
-// Loads a web page with LangChain's web loader and ingests its text. Returns the embedded chunk count.
+// URL ingestion is a standalone helper. The upload route uses ingestDocuments directly.
 export async function ingestUrl(projectId: string, url: string): Promise<number> {
   const parsed = new URL(url);
   if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {

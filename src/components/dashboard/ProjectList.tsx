@@ -1,5 +1,6 @@
 "use client";
 
+import type { ModelDefaults } from "@/lib/agentTree/schema";
 import { useEffect } from "react";
 import { toast } from "react-toastify";
 import ProjectCard from "@/components/dashboard/ProjectCard";
@@ -10,7 +11,7 @@ import { deleteProject, fetchProjects } from "@/store/slices/projectSlice";
 
 const PAGE_SIZE = 12;
 
-export default function ProjectList() {
+export default function ProjectList({ modelDefaults }: { modelDefaults: ModelDefaults }) {
   const dispatch = useAppDispatch();
   const { items, isPending, error, hasMore } = useAppSelector((state) => state.projects);
 
@@ -32,18 +33,20 @@ export default function ProjectList() {
     <div>
       {error && <p className="mb-4 text-sm text-destructive">{error}</p>}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((project) => (
           <ProjectCard
             key={project.id}
             id={project.id}
             name={project.name}
             updatedAt={project.updatedAt}
+            agentTree={project.agentTree}
+            modelDefaults={modelDefaults}
             onDelete={() => handleDelete(project.id, project.name)}
           />
         ))}
         {isPending &&
-          Array.from({ length: 4 }, (_, i) => <Skeleton key={`skeleton-${i}`} className="h-[88px] rounded-xl" />)}
+          Array.from({ length: 4 }, (_, i) => <Skeleton key={`skeleton-${i}`} className="h-[19rem] rounded-xl" />)}
       </div>
 
       {!isPending && items.length === 0 && !error && (

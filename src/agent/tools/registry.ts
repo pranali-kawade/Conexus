@@ -3,6 +3,7 @@ import { appendFileTool, globFilesTool, grepFilesTool, readFileTool, writeFileTo
 import {
   createEventTool,
   sendEmailTool,
+  sheetCreateTool,
   sheetInsertRowTool,
   sheetReadRowsTool,
 } from "@/agent/tools/google";
@@ -20,6 +21,7 @@ export const TOOL_REGISTRY: Record<ToolName, StructuredTool> = {
   web_search: webSearchTool,
   send_email: sendEmailTool,
   create_event: createEventTool,
+  sheet_create: sheetCreateTool,
   sheet_insert_row: sheetInsertRowTool,
   sheet_read_rows: sheetReadRowsTool,
   write_file: writeFileTool,

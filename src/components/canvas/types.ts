@@ -1,3 +1,4 @@
+import type { ModelChoice, ToolSettings } from "@/lib/agentTree/schema";
 import type { Node } from "@xyflow/react";
 
 // Handle ids, so edges can say exactly which connection point they use.
@@ -16,8 +17,8 @@ export const HANDLE = {
 // Data stored on each kind of canvas node. (React Flow requires `type` aliases here, not interfaces.)
 export type InputNodeData = { label: string };
 export type AgentNodeData = { name: string; description: string; instructions: string };
-export type ModelNodeData = { provider: "fireworks" | "cerebras"; name: string };
-export type ToolNodeData = { name: string };
+export type ModelNodeData = ModelChoice & { resolvedName?: string };
+export type ToolNodeData = ToolSettings & { tool: string };
 
 // "inputNode" rather than "input", because "input" is one of React Flow's built-in node types.
 export type InputFlowNode = Node<InputNodeData, "inputNode">;

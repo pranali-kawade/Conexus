@@ -48,37 +48,49 @@
 }
 
 :root {
+  --whiteboard-paper: #fdfcf8;
+  --whiteboard-dot: #c6cdc6;
+  --whiteboard-line: #d9ded6;
+  --brand-action: #d62222;
+  --brand-action-hover: #b91c1c;
+  --brand-orange: #f96100;
+  --brand-coral: #f48458;
+  --brand-paper: #e2ecd6;
+  --brand-ink: #172d2e;
+  --brand-cyan: #48c5d2;
+  --brand-mint: #9fd1c8;
+  --brand-orange-ink: #8e340a;
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
+  --background: #f8faf3;
+  --foreground: var(--brand-ink);
+  --card: #fff;
+  --card-foreground: var(--brand-ink);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.87 0.09 160); /* pastel mint green: the one accent colour of the app */
-  --primary-foreground: oklch(0.32 0.07 163); /* deep green text on the mint */
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.76 0.12 162);
+  --primary: var(--brand-ink);
+  --primary-foreground: #fff;
+  --secondary: #d9ede8;
+  --secondary-foreground: var(--brand-ink);
+  --muted: #edf3e7;
+  --muted-foreground: #415a54;
+  --accent: var(--brand-cyan);
+  --accent-foreground: var(--brand-ink);
+  --destructive: var(--brand-orange-ink);
+  --border: #bdcfc3;
+  --input: #b6cac0;
+  --ring: var(--brand-orange-ink);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.985 0 0);
+  --sidebar: #f8faf3;
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.87 0.09 160);
+  --sidebar-primary: var(--brand-ink);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-border: #bdcfc3;
   --sidebar-ring: oklch(0.708 0 0);
 }
 
@@ -122,5 +134,71 @@
   }
   body {
     @apply bg-background text-foreground;
+    text-align: justify;
   }
 }
+
+.conexus-brand {
+  display: inline-flex;
+  width: fit-content;
+  flex-shrink: 0;
+  align-items: center;
+  gap: .5ch;
+  color: var(--brand-ink);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 1.075rem;
+  font-weight: 650;
+  letter-spacing: -.035em;
+}
+
+.conexus-brand .conexus-brand-name {
+  color: #a32c28;
+}
+
+.conexus-canvas {
+  background-color: var(--whiteboard-paper);
+}
+
+.conexus-whiteboard .react-flow__controls,
+.conexus-whiteboard .react-flow__minimap {
+  overflow: hidden;
+  border: 1px solid var(--whiteboard-line);
+  border-radius: .65rem;
+  box-shadow: 0 2px 8px #172d2e12;
+}
+.conexus-whiteboard .react-flow__controls-button {
+  background: var(--whiteboard-paper);
+  color: var(--brand-ink);
+  border-color: var(--whiteboard-line);
+}
+.conexus-whiteboard .react-flow__controls-button:hover { background: #eef3eb; }
+
+.conexus-app, .conexus-settings { background: #f8faf3; }
+.conexus-app-nav { background: var(--whiteboard-paper); border-color: #b4c8ba; }
+.conexus-project-card { background: #fffefa; border-color: #b9b09b; }
+.conexus-project-card:hover, .conexus-project-card:focus-within { border-color: #827764; }
+.conexus-app .conexus-action { background: var(--brand-action); color: #fff; }
+.conexus-app .conexus-action:hover { background: var(--brand-action-hover); }
+.conexus-workspace-panel {
+  overflow: hidden;
+  border: 1px solid #a5c2b6;
+  border-radius: .85rem;
+  background: var(--whiteboard-paper);
+}
+.conexus-panel-bar { background: #eff7f3; border-color: #c2d9cd; }
+.conexus-prompt-bubble { background: #dcecf8; }
+.conexus-prompt-composer { background: #dcece5; border-color: #c2d9cd; }
+.conexus-prompt-composer .conexus-prompt-input { background: #f8fcfa; border-color: #a5c2b6; }
+.conexus-settings > section {
+  padding: .75rem;
+  border: 1px solid #dacbb3;
+  border-radius: .65rem;
+  background: var(--whiteboard-paper);
+}
+
+.canvas-role--manager { --canvas-role-bg: #e2ecd6; --canvas-role-ink: #294634; }
+.canvas-role--worker { --canvas-role-bg: #d3eef1; --canvas-role-ink: #174e57; }
+.canvas-role--tool { --canvas-role-bg: #f8ded1; --canvas-role-ink: #74391f; }
+.canvas-role--model { --canvas-role-bg: #d9ede8; --canvas-role-ink: #254d47; }
+.canvas-role--input { --canvas-role-bg: #f3e8cd; --canvas-role-ink: #664b25; }
+.canvas-role-accent { background-color: var(--canvas-role-bg); color: var(--canvas-role-ink); }

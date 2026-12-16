@@ -1,181 +1,162 @@
 import Link from "next/link";
 import { headers } from "next/headers";
-import {
-  Bot,
-  Calendar,
-  FileText,
-  Globe,
-  Image as ImageIcon,
-  Mail,
-  MessageSquare,
-  Play,
-  Sheet,
-  Users,
-  Workflow,
-  Wrench,
-} from "lucide-react";
+import { ArrowDown, ArrowRight, CircleCheck, FileText, FolderOpen, GitBranch, Globe, Image, Play, Plug, ScanSearch, ShieldCheck } from "lucide-react";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
-import { Button } from "@/components/ui/button";
+import ConexusIllustration from "@/components/landing/ConexusIllustration";
+import WorkflowWalkthrough from "@/components/landing/WorkflowWalkthrough";
+import WorkspaceCanvasPreview from "@/components/landing/WorkspaceCanvasPreview";
+import ExecutionMessage from "@/components/execution/ExecutionMessage";
+import WorkflowDemo from "@/components/landing/WorkflowDemo";
+import Brand from "@/components/layout/Brand";
 import { getSessionSafely } from "@/lib/auth";
+import "./landing.css";
 
-const STEPS = [
-  { icon: MessageSquare, title: "Describe", text: "Say what you need in plain English. No code, no setup." },
-  { icon: Workflow, title: "See it", text: "Conexus designs a team of AI agents and draws it on a canvas you can edit." },
-  { icon: Play, title: "Run it", text: "Your agents do the work with real tools, right from the Execution tab." },
+const tools = [
+  { icon: Globe, name: "Web research", text: "Find current information and bring source links into a report." },
+  { icon: FileText, name: "Document analysis", text: "Find and summarize relevant passages from uploaded PDFs." },
+  { icon: ScanSearch, name: "Project memory", text: "Retrieve relevant context from earlier work in the project." },
+  { icon: Image, name: "Image analysis", text: "Inspect images and extract details a workflow needs." },
+  { icon: FolderOpen, name: "Workspace files", text: "Search, read, and write project files as part of a workflow." },
+  { icon: Plug, name: "External actions", text: "Prepare emails, spreadsheet updates, and events for approval." },
 ];
 
-const TOOLS = [
-  { icon: Mail, name: "Gmail" },
-  { icon: Calendar, name: "Calendar" },
-  { icon: Sheet, name: "Sheets" },
-  { icon: Globe, name: "Web search" },
-  { icon: FileText, name: "Your PDFs" },
-  { icon: ImageIcon, name: "Images" },
-];
-
-const WORKERS = [
-  { name: "Sheet Logger", tool: "sheet_insert_row" },
-  { name: "Email Writer", tool: "send_email" },
-];
-
-// Every section uses the same width, so the page lines up from top to bottom.
-const CONTAINER = "mx-auto w-full max-w-5xl px-6";
-
-// Sign-up / log-in buttons, or a dashboard link when already signed in.
-function AuthButtons({ signedIn }: { signedIn: boolean }) {
-  if (signedIn) {
-    return (
-      <Button size="lg" asChild>
-        <Link href="/dashboard">Open your projects</Link>
-      </Button>
-    );
-  }
-  return (
-    <div className="flex flex-col justify-center gap-3 sm:flex-row">
-      <GoogleSignInButton label="Sign up with Google" />
-      <GoogleSignInButton label="Log in" variant="outline" />
-    </div>
-  );
+function StartButton({ signedIn, compact = false }: { signedIn: boolean; compact?: boolean }) {
+  if (signedIn) return <Link href="/dashboard" className="landing-cta">{compact ? "My Projects" : "Open Workspace"}<ArrowRight size={17} /></Link>;
+  return <GoogleSignInButton label={compact ? "Sign in" : "Open Workspace"} className={compact ? "landing-signin" : "landing-cta"} />;
 }
 
-// A static picture of what Conexus builds, in the canvas colours: manager = primary, worker = sky, tool = rose.
-function Preview() {
-  return (
-    <div className="rounded-2xl border bg-background p-6 shadow-sm">
-      <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2 text-sm">
-        <MessageSquare className="size-4 shrink-0 text-muted-foreground" />
-        Log my expenses to Google Sheets and email me a weekly summary.
-      </div>
-
-      <div className="flex flex-col items-center">
-        <div className="h-6 w-px bg-border" />
-        <div className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-          <Bot className="size-4" /> Expense Manager
-        </div>
-        <div className="h-6 w-px bg-border" />
-      </div>
-
-      {/* Two equal columns; the connecting line runs between their centres (25% → 75%). */}
-      <div className="relative grid grid-cols-2">
-        <div className="absolute top-0 right-1/4 left-1/4 h-px bg-border" />
-        {WORKERS.map((w) => (
-          <div key={w.name} className="flex flex-col items-center">
-            <div className="h-6 w-px bg-border" />
-            <div className="flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-sm text-sky-900">
-              <Users className="size-4" /> {w.name}
-            </div>
-            <div className="h-4 w-px bg-border" />
-            <span className="flex items-center gap-1 rounded-full bg-rose-100 px-2.5 py-1 font-mono text-xs text-rose-800">
-              <Wrench className="size-3" /> {w.tool}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-// Home page: what Conexus is, then sign up / log in.
 export default async function HomePage() {
-  const session = await getSessionSafely(await headers());
-
+  const signedIn = Boolean(await getSessionSafely(await headers()));
   return (
-    <div className="min-h-screen">
-      <header className={`${CONTAINER} flex h-16 items-center gap-2`}>
-        <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <Workflow className="size-4" />
-        </span>
-        <span className="text-lg font-semibold">Conexus</span>
+    <div className="landing" id="top">
+      <header className="landing-nav landing-wrap">
+        <Brand />
+        <nav aria-label="Main navigation">
+          <a href="#how-it-works">How it works</a>
+          <a href="#examples">Examples</a>
+          <a href="#tools">Tools</a>
+        </nav>
+        <StartButton signedIn={signedIn} compact />
       </header>
-
-      {/* Hero */}
-      <section className={`${CONTAINER} pt-20 pb-20 text-center`}>
-        <h1 className="mx-auto max-w-3xl text-5xl font-bold tracking-tight sm:text-6xl">
-          Describe it. Your <span className="rounded-lg bg-primary px-2 text-primary-foreground">agents</span> build
-          it.
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground">
-          Conexus turns one plain-English sentence into a working team of AI agents that you can see, edit and run.
-        </p>
-        <div className="mt-10">
-          <AuthButtons signedIn={!!session} />
-        </div>
-      </section>
-
-      {/* Preview: explanation on the left, the picture on the right (stacked on phones). */}
-      <section className={CONTAINER}>
-        <div className="grid items-center gap-10 rounded-3xl bg-muted/50 p-8 md:grid-cols-2 md:p-12">
-          <div>
-            <h2 className="text-3xl font-semibold tracking-tight">One sentence in. A team of agents out.</h2>
-            <p className="mt-4 text-muted-foreground">
-              Conexus picks the agents, gives each one the right tools and writes their instructions. You see the
-              whole team on a canvas before anything runs, and you can change any part of it.
-            </p>
-          </div>
-          <Preview />
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className={`${CONTAINER} py-24`}>
-        <h2 className="text-center text-3xl font-semibold tracking-tight">How it works</h2>
-        <div className="mt-12 grid gap-6 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="rounded-2xl border p-6">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-                <Icon className="size-5" />
-              </span>
-              <p className="mt-4 font-medium">{title}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Tools */}
-      <section className={CONTAINER}>
-        <div className="rounded-3xl bg-muted/50 p-8 text-center md:p-12">
-          <h2 className="text-3xl font-semibold tracking-tight">Works with the tools you already use</h2>
-          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {TOOLS.map(({ icon: Icon, name }) => (
-              <div key={name} className="flex flex-col items-center gap-2 rounded-2xl bg-background p-5 text-sm">
-                <Icon className="size-5" />
-                {name}
+      <main>
+        <section className="landing-masthead">
+          <div className="landing-hero landing-wrap">
+            <div className="landing-intro">
+              <div className="landing-hero-name">Conexus</div>
+              <p className="landing-name-note"><i lang="la">Cōnexus</i> · Latin for “joining together,” from <i lang="la">conectere</i>.</p>
+              <h1 className="landing-headline"><span>From your prompt</span>{" "}<em>to a connected <mark>workflow</mark>.</em></h1>
+              <p>Conexus connects specialist AI agents, tools, and project context in an editable workflow, then coordinates them to deliver a result.</p>
+              <div className="landing-actions">
+                <StartButton signedIn={signedIn} />
+                <a href="#examples">Explore examples <ArrowDown size={15} /></a>
               </div>
-            ))}
+            </div>
+            <ConexusIllustration />
           </div>
+        </section>
+        <div className="landing-wrap landing-shortcuts">
+          <a href="#how-it-works"><GitBranch aria-hidden="true" size={21} /><span><strong>Editable agent teams</strong><small>See who does what on the canvas.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
+          <a href="#tools"><Plug aria-hidden="true" size={21} /><span><strong>Connected tools</strong><small>Give each agent the right capabilities.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
+          <a href="#examples"><ShieldCheck aria-hidden="true" size={21} /><span><strong>Review before acting</strong><small>See what an agent proposes before approving.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
         </div>
-      </section>
-
-      {/* Final call to action */}
-      <section className={`${CONTAINER} py-24 text-center`}>
-        <h2 className="text-3xl font-semibold tracking-tight">Build your first agent team in a minute.</h2>
-        <div className="mt-8">
-          <AuthButtons signedIn={!!session} />
+        <section className="landing-process" id="how-it-works">
+          <div className="landing-wrap landing-steps">
+            <div className="landing-section-heading">
+              <h2>How it works</h2>
+              <p>Follow a research assignment from the first request to the combined answer.</p>
+            </div>
+            <WorkflowWalkthrough />
+          </div>
+        </section>
+        <section id="examples" className="landing-examples-band">
+          <div className="landing-wrap landing-examples">
+            <div className="examples-intro">
+              <h2>Explore a workflow.</h2>
+              <p>Explore how agent teams handle vendor reviews, financial reporting, and incident follow-up.</p>
+            </div>
+            <WorkflowDemo />
+          </div>
+        </section>
+        <section id="tools" className="landing-tools-band">
+          <div className="landing-wrap landing-tools">
+            <div className="landing-section-heading">
+              <h2>Tools that do the actual work.</h2>
+              <p>Give each agent the tools it needs for its part of the workflow.</p>
+            </div>
+            <div className="landing-tool-grid" role="region" aria-label="Workflow tools" tabIndex={0}>
+              {tools.map(({ icon: Icon, name, text }) => (
+                <article key={name}>
+                  <h3>{name}</h3>
+                  <Icon size={30} strokeWidth={1.5} aria-hidden="true" />
+                  <p>{text}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+        <section className="landing-workspace">
+          <div className="landing-wrap workspace-story">
+            <div className="landing-section-heading">
+              <h2>Build once. Run it again.</h2>
+              <p>Use the same project for the next report, message, or research request.</p>
+            </div>
+            <ul className="workspace-feature-grid">
+              <li>
+                <h3>Visual Editor</h3>
+                <p>Inspect the whole team, change an agent’s prompt, and save your edits.</p>
+                <WorkspaceCanvasPreview />
+              </li>
+              <li>
+                <h3>Live execution</h3>
+                <p>Watch active agents and tools light up on the canvas as the workflow runs.</p>
+                <div className="workspace-preview-screen workspace-live-preview" aria-label="Sample execution events">
+                  <div className="workspace-preview-toolbar"><span>Execution</span><span>Sample run</span></div>
+                  <ol>
+                    <li className="workspace-task-complete"><CircleCheck size={17} aria-hidden="true" /><del>Coordinator received the request</del></li>
+                    <li className="workspace-task-complete"><CircleCheck size={17} aria-hidden="true" /><del>Document Analyst retrieved the brief</del></li>
+                    <li className="workspace-task-active"><Play size={16} aria-hidden="true" /><span>Web Researcher is checking sources</span></li>
+                  </ol>
+                </div>
+              </li>
+              <li>
+                <h3>Project memory</h3>
+                <p>The builder can draw on earlier project conversations and relevant passages from uploaded PDFs.</p>
+                <div className="workspace-preview-screen workspace-memory-preview" aria-label="Example of retrieved project context">
+                  <div className="workspace-preview-toolbar"><span>Retrieved context</span><span>Example</span></div>
+                  <div className="workspace-memory-sources">
+                    <div><FileText size={17} /><strong>Project brief.pdf</strong><p>Verify current sources and keep the report under one page.</p></div>
+                    <div><ScanSearch size={17} /><strong>Earlier conversation</strong><p>Keep the same scope for future runs.</p></div>
+                  </div>
+                </div>
+              </li>
+              <li>
+                <h3>Execution history</h3>
+                <p>Reopen the project to pick up your earlier runs and keep working from the same conversation.</p>
+                <div className="workspace-preview-screen">
+                  <div className="workspace-preview-toolbar"><span>Execution</span><span>Saved conversation</span></div>
+                  <div className="workspace-preview-thread">
+                    <ExecutionMessage message={{ role: "user", content: "Run the review with this week’s figures." }} />
+                    <ExecutionMessage message={{ role: "assistant", content: "**Review complete.** Total sales rose 12%. The strongest growth came from referrals." }} />
+                    <ExecutionMessage message={{ role: "user", content: "Compare referrals with last month, too." }} />
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </section>
+        <section className="landing-closing">
+          <div className="landing-wrap landing-bottom"><div>
+            <h2>Put your next idea to work.</h2>
+            <StartButton signedIn={signedIn} />
+          </div></div>
+        </section>
+      </main>
+      <footer className="landing-footer">
+        <div className="landing-wrap landing-footer-inner">
+          <div><Brand /><p>A workspace for building and running AI agent teams.</p></div>
+          <a className="landing-footer-top" href="#top">Back to top ↑</a>
         </div>
-      </section>
-
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">Conexus</footer>
+      </footer>
     </div>
   );
 }

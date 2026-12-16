@@ -3,10 +3,12 @@ import { z } from "zod";
 import { createEvent } from "@/lib/google/calendar";
 import { getUserId } from "@/lib/google/client";
 import { sendEmail } from "@/lib/google/gmail";
-import { insertRow, readRows } from "@/lib/google/sheets";
+import { approveGoogleWrite } from "@/lib/google/writeApproval";
+import { createSpreadsheet, insertRow, readRows } from "@/lib/google/sheets";
 
 const MAX_ROWS_RETURNED = 100;
 
+const WRITE_DECLINED = "The write was not approved. No change was made.";
 const AUTH_EXPIRED = "Google access expired — ask the user to sign in again.";
 
 // True for errors that mean our Google credentials no longer work: HTTP 401, a revoked/expired refresh
@@ -36,6 +38,10 @@ function errorText(error: unknown): string {
 export const sendEmailTool = tool(
   async ({ to, subject, html }, config) => {
     try {
+      if (!await approveGoogleWrite(config, {
+        action: "Send email",
+        details: { To: to, Subject: subject, "Body (HTML)": html },
+      })) return WRITE_DECLINED;
       const id = await sendEmail(getUserId(config), to, subject, html);
       return `Email sent to ${to} (message id ${id}).`;
     } catch (error) {
@@ -56,6 +62,10 @@ export const sendEmailTool = tool(
 export const createEventTool = tool(
   async ({ summary, startISO, endISO, attendees }, config) => {
     try {
+      if (!await approveGoogleWrite(config, {
+        action: "Create calendar event",
+        details: { Calendar: "Your primary calendar", Title: summary, Start: startISO, End: endISO, Guests: attendees ?? [] },
+      })) return WRITE_DECLINED;
       const link = await createEvent(getUserId(config), summary, startISO, endISO, attendees);
       return `Created "${summary}" from ${startISO} to ${endISO}. ${link}`;
     } catch (error) {
@@ -78,9 +88,40 @@ export const createEventTool = tool(
   }
 );
 
+export const sheetCreateTool = tool(
+  async ({ title, tabName, rows }, config) => {
+    try {
+      if (!await approveGoogleWrite(config, {
+        action: "Create spreadsheet",
+        details: { Title: title, Tab: tabName, Rows: rows.map((row) => JSON.stringify(row)) },
+      })) return WRITE_DECLINED;
+      const { id, url } = await createSpreadsheet(getUserId(config), title, tabName, rows);
+      return `Created "${title}" with tab "${tabName}". Spreadsheet ID: ${id}. Open it at ${url}`;
+    } catch (error) {
+      return errorText(error);
+    }
+  },
+  {
+    name: "sheet_create",
+    description:
+      "Create a new Google spreadsheet in the user's account after approval. Include headers and all initial rows in one call. " +
+      "Returns the spreadsheet ID and URL. Does not require an existing spreadsheet. Use only once per requested spreadsheet.",
+    schema: z.object({
+      title: z.string().trim().min(1).max(100).describe("Name of the new spreadsheet"),
+      tabName: z.string().trim().min(1).max(100).describe("Name of the first tab"),
+      rows: z.array(z.array(z.union([z.string(), z.number()])).min(1).max(50)).min(1).max(100)
+        .describe("Initial rows, including column headers. Pass numeric amounts as numbers."),
+    }),
+  }
+);
+
 export const sheetInsertRowTool = tool(
   async ({ spreadsheetId, sheetName, values }, config) => {
     try {
+      if (!await approveGoogleWrite(config, {
+        action: "Append spreadsheet row",
+        details: { "Spreadsheet ID": spreadsheetId, Tab: sheetName, Cells: values },
+      })) return WRITE_DECLINED;
       const range = await insertRow(getUserId(config), spreadsheetId, sheetName, values);
       return `Added a row to ${sheetName} (${range}).`;
     } catch (error) {

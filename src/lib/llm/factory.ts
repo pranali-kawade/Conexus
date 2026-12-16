@@ -7,6 +7,7 @@ export type Provider = "fireworks" | "cerebras";
 // Token caps from our API budget rules.
 export const MAX_TOKENS = {
   chat: 1024,
+  workflow: 4096,
   summary: 512,
   agentTree: 4096,
 } as const;
@@ -48,7 +49,14 @@ export function getModel(
   }
 }
 
-function defaultProvider(): Provider {
+export function getWorkflowModelDefaults() {
+  return {
+    provider: defaultProvider(),
+    names: { fireworks: DEFAULT_MODELS.fireworks ?? "", cerebras: DEFAULT_MODELS.cerebras ?? "" },
+  };
+}
+
+export function defaultProvider(): Provider {
   return process.env.LLM_PROVIDER === "fireworks" ? "fireworks" : "cerebras";
 }
 

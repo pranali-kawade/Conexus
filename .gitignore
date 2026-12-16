@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# Local credentials and public configuration template
 .env*
+!/.env.example
 
 # vercel
 .vercel
@@ -43,6 +44,6 @@ next-env.d.ts
 # agent workspaces (per-project files written at runtime)
 /workspace/
 
-# large reference PDFs (GitHub rejects files over 100 MB) and local Claude settings
+# Local reference PDFs and editor settings
 /docs/*.pdf
-.claude/settings.local.json
+/.claude/

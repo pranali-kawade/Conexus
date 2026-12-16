@@ -1,22 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Paperclip, Send, Square } from "lucide-react";
+import { Send, Square } from "lucide-react";
 import ReactMarkdown from "react-markdown";
-import { toast } from "react-toastify";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Todo } from "@/agent/tools/todos";
 import TodoList from "@/components/chat/TodoList";
-import { makeHttpRequest } from "@/helpers/makeHttpRequest";
+import AttachmentButton from "@/components/chat/AttachmentButton";
 import { useChatStream } from "@/hooks/useChatStream";
 import type { ProjectSocket } from "@/hooks/useProjectSocket";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
   addMessage,
   appendContent,
-  clearMessages,
   fetchHistory,
   setStreaming,
   setTodos,
@@ -26,43 +24,23 @@ type Props = { projectId: string; socket: ProjectSocket | null };
 
 export default function ChatPanel({ projectId, socket }: Props) {
   const dispatch = useAppDispatch();
-  const { messages, isStreaming } = useAppSelector((state) => state.chat);
+  const { messages, isStreaming, historyStatus } = useAppSelector((state) => state.chat);
   const { startStream } = useChatStream();
   const [input, setInput] = useState("");
   // Streamed text waiting to be "typed" into the chat.
   const queueRef = useRef("");
   const bottomRef = useRef<HTMLDivElement>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   // Lets the Stop button cancel the answer that is streaming right now.
   const abortRef = useRef<AbortController | null>(null);
 
-  // Paperclip: upload a PDF to /api/rag/upload (T6.9) so chat_pdf and search_memory can use it.
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    e.target.value = ""; // let the same file be chosen again later
-    if (!file) return;
-
-    const form = new FormData();
-    form.append("projectId", projectId);
-    form.append("file", file);
-    setIsUploading(true);
-    try {
-      const { chunks } = await makeHttpRequest<{ chunks: number }>("/api/rag/upload", { method: "POST", body: form });
-      toast.success(chunks > 0 ? `${file.name} added (${chunks} chunks)` : `${file.name} was already uploaded`);
-    } catch (error) {
-      toast.error((error as Error).message);
-    } finally {
-      setIsUploading(false);
-    }
-  }
-
   // Load this project's saved conversation (reading files only, no LLM call).
   useEffect(() => {
-    dispatch(clearMessages());
-    dispatch(setTodos([]));
-    dispatch(fetchHistory(projectId));
+    const request = dispatch(fetchHistory(projectId));
+    return () => request.abort();
   }, [dispatch, projectId]);
+
+  useEffect(() => () => abortRef.current?.abort(), []);
 
   // The builder's plan: every `update-todos` event replaces the whole list.
   useEffect(() => {
@@ -105,7 +83,7 @@ export default function ChatPanel({ projectId, socket }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const message = input.trim();
-    if (!message || isStreaming) return;
+    if (!message || isUploading || abortRef.current || historyStatus === "loading") return;
 
     setInput("");
     dispatch(addMessage({ role: "user", content: message }));
@@ -135,16 +113,19 @@ export default function ChatPanel({ projectId, socket }: Props) {
 
   return (
     <div className="flex h-full flex-col">
-      <TodoList />
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
-        {messages.length === 0 && (
+        {historyStatus === "loading" && <p role="status" className="text-sm">Loading chat history…</p>}
+        {historyStatus === "failed" && (
+          <p role="alert" className="text-sm">Couldn’t load chat history. Reload the page to try again.</p>
+        )}
+        {historyStatus === "ready" && messages.length === 0 && (
           <p className="text-sm text-muted-foreground">Describe the agents you need in plain English.</p>
         )}
         {messages.map((m, i) => (
           <div
             key={i}
             className={`rounded-lg px-3 py-2 text-sm ${
-              m.role === "user" ? "ml-8 bg-primary text-primary-foreground" : "mr-8 bg-muted"
+              m.role === "user" ? "ml-8 conexus-prompt-bubble text-foreground" : "mr-8 bg-transparent"
             }`}
           >
             {m.role === "assistant" ? (
@@ -159,31 +140,22 @@ export default function ChatPanel({ projectId, socket }: Props) {
         <div ref={bottomRef} />
       </div>
 
-      <form className="flex gap-2 border-t p-3" onSubmit={handleSubmit}>
-        <input ref={fileInputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={handleFile} />
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          aria-label="Upload a PDF"
-          title="Upload a PDF (max 10 MB)"
-          disabled={isUploading}
-          onClick={() => fileInputRef.current?.click()}
-        >
-          {isUploading ? <Loader2 className="animate-spin" /> : <Paperclip />}
-        </Button>
+      <div className="max-h-[30%] shrink-0 overflow-y-auto"><TodoList /></div>
+      <form className="conexus-prompt-composer flex gap-2 border-t p-3" onSubmit={handleSubmit}>
+        <AttachmentButton projectId={projectId} isUploading={isUploading} onUploadingChange={setIsUploading} disabled={isStreaming} />
         <Input
+          className="conexus-prompt-input"
           placeholder="Describe what you need..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          disabled={isStreaming}
+          disabled={isStreaming || historyStatus === "loading"}
         />
         {isStreaming ? (
           <Button type="button" size="icon" variant="outline" aria-label="Stop" title="Stop" onClick={() => abortRef.current?.abort()}>
             <Square className="fill-current" />
           </Button>
         ) : (
-          <Button type="submit" size="icon" aria-label="Send" disabled={!input.trim()}>
+          <Button type="submit" size="icon" className="conexus-action" aria-label="Send" disabled={isUploading || !input.trim() || historyStatus === "loading"}>
             <Send />
           </Button>
         )}

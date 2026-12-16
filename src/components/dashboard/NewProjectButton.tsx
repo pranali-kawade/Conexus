@@ -25,7 +25,7 @@ export default function NewProjectButton() {
   }
 
   return (
-    <Button onClick={handleClick} disabled={isCreating}>
+    <Button className="conexus-action" onClick={handleClick} disabled={isCreating}>
       {isCreating ? <Loader2 className="animate-spin" /> : <Plus />}
       New Project
     </Button>

@@ -8,7 +8,7 @@ type NodeType = FlowNode["type"];
 const ALLOWED: Partial<Record<NodeType, NodeType[]>> = {
   inputNode: ["agent"],
   agent: ["subagent", "model", "tool"],
-  subagent: ["model", "tool"],
+  subagent: ["subagent", "model", "tool"],
 };
 
 // Which source handle an edge must start from:

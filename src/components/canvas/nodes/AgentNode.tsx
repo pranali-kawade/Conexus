@@ -6,16 +6,16 @@ import { HANDLE, type AgentFlowNode } from "@/components/canvas/types";
 export default function AgentNode({ id, data, selected }: NodeProps<AgentFlowNode>) {
   return (
     <div
-      className={`relative w-60 rounded-lg border-2 border-foreground/20 bg-card p-3 shadow-sm ${selected ? "ring-2 ring-primary" : ""}`}
+      className={`canvas-role--manager relative w-60 rounded-lg border-2 border-foreground/20 bg-card p-3 shadow-sm ${selected ? "ring-2 ring-primary" : ""}`}
     >
       <RunningBadge id={id} />
       <Handle type="target" position={Position.Left} id={HANDLE.in} />
       <div className="flex items-center gap-2">
-        <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
+        <span className="flex size-7 items-center justify-center rounded-md canvas-role-accent">
           <Bot className="size-4" />
         </span>
-        <span className="rounded bg-primary px-1.5 py-0.5 text-[10px] font-semibold tracking-wider text-primary-foreground">
-          MANAGER CORE
+        <span className="rounded canvas-role-accent px-1.5 py-0.5 text-[10px] font-semibold tracking-wider">
+          MANAGER AGENT
         </span>
       </div>
       <p className="mt-2 font-medium">{data.name}</p>

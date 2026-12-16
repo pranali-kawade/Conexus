@@ -6,12 +6,15 @@ import type { ChatMessage } from "@/lib/chatHistory";
 type ChatState = {
   messages: ChatMessage[];
   isStreaming: boolean;
+  historyStatus: "loading" | "ready" | "failed";
+  historyRequestId?: string;
   todos: Todo[]; // the agent builder's live plan, replaced by each `update-todos` socket event
 };
 
 const initialState: ChatState = {
   messages: [],
   isStreaming: false,
+  historyStatus: "loading",
   todos: [],
 };
 
@@ -34,9 +37,6 @@ const chatSlice = createSlice({
       const last = state.messages[state.messages.length - 1];
       if (last) last.content += action.payload;
     },
-    clearMessages: (state) => {
-      state.messages = [];
-    },
     setStreaming: (state, action: PayloadAction<boolean>) => {
       state.isStreaming = action.payload;
     },
@@ -45,11 +45,22 @@ const chatSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    builder.addCase(fetchHistory.fulfilled, (state, action) => {
-      state.messages = action.payload;
-    });
+    builder
+      .addCase(fetchHistory.pending, (state, action) => {
+        state.historyStatus = "loading";
+        state.historyRequestId = action.meta.requestId;
+      })
+      .addCase(fetchHistory.fulfilled, (state, action) => {
+        if (state.historyRequestId !== action.meta.requestId) return;
+        state.messages = action.payload;
+        state.historyStatus = "ready";
+      })
+      .addCase(fetchHistory.rejected, (state, action) => {
+        if (state.historyRequestId !== action.meta.requestId || action.meta.aborted) return;
+        state.historyStatus = "failed";
+      });
   },
 });
 
-export const { addMessage, appendContent, clearMessages, setStreaming, setTodos } = chatSlice.actions;
+export const { addMessage, appendContent, setStreaming, setTodos } = chatSlice.actions;
 export default chatSlice.reducer;

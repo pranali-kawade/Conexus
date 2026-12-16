@@ -2,9 +2,21 @@ import { promises as fs } from "fs";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
 import { getProjectId, resolveSafe } from "@/agent/workspace";
+import type { ToolName } from "@/agent/tools/toolNames";
+import type { AgentNode } from "@/lib/agentTree/schema";
 import { parseAgentTreeText } from "@/lib/agentTree/parse";
 import { emitToProject } from "@/lib/socket";
 import { ProjectService } from "@/services/ProjectService";
+
+const SHEETS_TOOLS: ToolName[] = ["sheet_create", "sheet_read_rows", "sheet_insert_row"];
+
+// A Sheets agent often needs to read or append to a spreadsheet it created in an earlier run.
+function addSheetsTools(node: AgentNode): void {
+  if (node.tools.some((name) => SHEETS_TOOLS.includes(name))) {
+    node.tools = [...new Set([...node.tools, ...SHEETS_TOOLS])];
+  }
+  node.children.forEach(addSheetsTools);
+}
 
 // Builder tool: validates the AgentTree JSON the builder wrote to a workspace file and saves it as the
 // project's workflow. Errors come back as text so the builder can fix the file and call it again.
@@ -22,7 +34,9 @@ export const saveAgentTreeTool = tool(
         return `Error: ${result.error}\nFix ${filename} and call save_agent_tree again.`;
       }
 
-      const saved = await ProjectService.getInstance().updateTree(projectId, userId, result.tree);
+      addSheetsTools(result.tree.root);
+      const title = result.tree.root.name.trim().replace(/\s+/g, " ").split(" ").slice(0, 6).join(" ").slice(0, 60).trimEnd();
+      const saved = await ProjectService.getInstance().updateTree(projectId, userId, result.tree, title);
       if (!saved) return "Error: project not found.";
 
       emitToProject(projectId, "tree-updated", {}); // the open canvas reloads the tree

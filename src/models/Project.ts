@@ -1,4 +1,11 @@
-import { Schema, model, models, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
+
+const { Schema, model, models } = mongoose;
+
+const executionMessageSchema = new Schema({
+  role: { type: String, enum: ["user", "assistant"], required: true },
+  content: { type: String, required: true },
+}, { _id: false });
 
 const projectSchema = new Schema(
   {
@@ -6,6 +13,7 @@ const projectSchema = new Schema(
     userId: { type: String, required: true, index: true },
     // The saved AgentTree JSON. Mixed = any shape; it is validated with the Zod schema
     // (src/lib/agentTree/schema.ts) before saving.
+    executionHistory: { type: [executionMessageSchema], select: false, default: [] },
     agentTree: { type: Schema.Types.Mixed, default: null },
   },
   { timestamps: true }

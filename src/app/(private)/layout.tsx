@@ -8,7 +8,7 @@ export default async function PrivateLayout({ children }: { children: React.Reac
   if (!session) redirect("/");
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="conexus-app flex min-h-screen flex-col">
       <Navbar name={session.user.name} image={session.user.image ?? null} />
       <main className="flex flex-1 flex-col">{children}</main>
     </div>

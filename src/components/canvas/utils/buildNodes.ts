@@ -1,6 +1,6 @@
 import type { Edge, XYPosition } from "@xyflow/react";
 import { HANDLE, type FlowNode } from "@/components/canvas/types";
-import { agentTreeSchema, type AgentNode, type AgentTree } from "@/lib/agentTree/schema";
+import { agentTreeShape, type AgentNode, type AgentTree, type ModelDefaults } from "@/lib/agentTree/schema";
 
 // Sizes used by the automatic layout (roughly the rendered node sizes plus spacing).
 const AGENT_WIDTH = 240;
@@ -49,7 +49,7 @@ function place(agent: AgentNode, centerX: number, top: number, nodes: FlowNode[]
       id: toolNodeId(agent.id, tool),
       type: "tool",
       position: { x: toolsStartX + i * TOOL_WIDTH, y: pos.y + TOOLS_ROW_Y },
-      data: { name: tool },
+      data: { tool, name: tool, description: "", instructions: "", ...agent.toolSettings?.[tool] },
     });
   });
 
@@ -110,7 +110,7 @@ export function buildEdges(tree: AgentTree): Edge[] {
 // Turns the project's saved agentTree (from the DB) into the canvas. With no tree (or one that no longer
 // matches the schema), the canvas starts with just the chat input node.
 export function applyDBNodes(agentTree: unknown): { nodes: FlowNode[]; edges: Edge[] } {
-  const parsed = agentTreeSchema.safeParse(agentTree);
+  const parsed = agentTreeShape.safeParse(agentTree);
   if (!parsed.success) {
     return {
       nodes: [{ id: INPUT_NODE_ID, type: "inputNode", position: { x: 0, y: 0 }, data: { label: "Chat input" } }],
@@ -118,4 +118,10 @@ export function applyDBNodes(agentTree: unknown): { nodes: FlowNode[]; edges: Ed
     };
   }
   return { nodes: buildNodes(parsed.data), edges: buildEdges(parsed.data) };
+}
+
+export function withModelNames(nodes: FlowNode[], defaults: ModelDefaults): FlowNode[] {
+  return nodes.map((node) => node.type === "model"
+    ? { ...node, data: { ...node.data, resolvedName: node.data.name || defaults.names[node.data.provider] } }
+    : node);
 }

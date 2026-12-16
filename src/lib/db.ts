@@ -13,6 +13,8 @@ export async function connectDB(): Promise<typeof mongoose> {
     throw new Error("MONGODB_URI is not set in .env.local");
   }
 
+  if (mongoose.connection.readyState === 1) return mongoose;
+
   if (!cache.promise) {
     // Give up after 5 s instead of the default 30 s when the database can't be reached.
     cache.promise = mongoose.connect(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 5000 }).then((conn) => {
@@ -21,11 +23,12 @@ export async function connectDB(): Promise<typeof mongoose> {
     });
   }
 
+  const attempt = cache.promise;
   try {
-    return await cache.promise;
+    return await attempt;
   } catch (error) {
-    // Clear the failed promise so the next call can try again.
-    cache.promise = null;
     throw new Error(`Could not connect to MongoDB: ${(error as Error).message}`);
+  } finally {
+    if (cache.promise === attempt) cache.promise = null;
   }
 }

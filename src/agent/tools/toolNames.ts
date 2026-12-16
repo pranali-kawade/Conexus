@@ -9,6 +9,7 @@ export const TOOL_NAMES = [
   "web_search",
   "send_email",
   "create_event",
+  "sheet_create",
   "sheet_insert_row",
   "sheet_read_rows",
   "write_file",
