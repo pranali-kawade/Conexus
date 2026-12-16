@@ -12,13 +12,13 @@ Conexus is a web application for designing and running multi-agent workflows. De
 
 ## System architecture
 
-![Conexus container and data-flow diagram showing the browser, custom Node.js server, external providers, and state stores](docs/conexus-system-architecture.svg)
+![Conexus container and data-flow diagram showing the browser, custom Node.js server, external providers, and state stores](docs/conexus-data-flow.svg)
 
 The browser connects to a custom Node.js server. Authenticated Next.js routes handle project requests. SSE carries build and run responses, while Socket.IO delivers project events such as canvas updates and active nodes.
 
 MongoDB stores the saved `AgentTree`, execution history, authentication data, and document passages. The server filesystem holds Builder chat and project files, and Pinecone stores document vectors.
 
-See [Architecture and request flows](docs/ARCHITECTURE.md) for the build and save sequence, execution and approval flow, and failure behavior. The [editable diagram source](docs/conexus-system-architecture.svg) is versioned with the application.
+See [Architecture and request flows](docs/ARCHITECTURE.md) for the build and save sequence, execution and approval flow, and failure behavior. The [editable diagram source](docs/conexus-data-flow.svg) is versioned with the application.
 
 ## Getting started
 
