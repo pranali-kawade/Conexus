@@ -56,7 +56,7 @@ export default async function HomePage() {
         </section>
         <div className="landing-wrap landing-shortcuts">
           <a href="#how-it-works"><GitBranch aria-hidden="true" size={21} /><span><strong>Editable agent teams</strong><small>See who does what on the canvas.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
-          <a href="#tools"><Plug aria-hidden="true" size={21} /><span><strong>Connected tools</strong><small>Give each agent the right capabilities.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
+          <a href="#tools"><Plug aria-hidden="true" size={21} /><span><strong>Tool integrations</strong><small>Connect workflows to research, documents, and Google Workspace.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
           <a href="#examples"><ShieldCheck aria-hidden="true" size={21} /><span><strong>Review before acting</strong><small>See what an agent proposes before approving.</small></span><ArrowRight size={16} aria-hidden="true" /></a>
         </div>
         <section className="landing-process" id="how-it-works">

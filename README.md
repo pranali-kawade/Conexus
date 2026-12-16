@@ -1,100 +1,78 @@
 # Conexus
 
-Conexus turns plain-English requests into editable multi-agent workflows. Build a workflow from a prompt or assemble it on the visual canvas, then run the saved workflow with new inputs.
+Conexus is a web application for designing and running multi-agent workflows. Describe a workflow in plain language or assemble it in the visual editor, then save it and run it with new inputs.
 
-- **Workflow Builder** generates a validated agent tree from a conversation.
-- **Visual Editor** displays agents, models, and tools and lets you edit their settings and connections.
-- **Execution** runs the saved tree, streams the result, and asks for approval before Google writes.
+## Features
 
-## Run locally
+- **Workflow Builder** generates a structured, validated workflow from a conversation.
+- **Visual Editor** lets users inspect and connect agents, assign tools, and edit instructions.
+- **Execution** runs the saved workflow, streams results, and retains run history by project.
+- **Document retrieval** lets agents find relevant passages in uploaded PDFs and project memory. Image attachments are processed by a vision model.
+- **Google Workspace integration** supports Gmail, Calendar, and Sheets operations. Write operations require user approval.
 
-Use Node.js 24 or later. Copy the environment template and follow the [setup guide](docs/SETUP.md) for Google OAuth, MongoDB, and model credentials.
+## System architecture
+
+The saved `AgentTree` defines each agent's instructions, model, tools, and child agents. It is the shared format used by the Builder, Visual Editor, and execution runtime.
+
+```mermaid
+flowchart TD
+    Builder["Workflow Builder · LangGraph"] -->|"Generate and validate"| Tree[("Saved AgentTree · MongoDB")]
+    Editor["Visual Editor · React Flow"] <-->|"Load and save edits"| Tree
+    Tree -->|"Load on Run"| Runtime["Execution · LangChain"]
+    Runtime -->|"Delegate tasks and invoke tools"| Services["Models, document retrieval, and integrations"]
+    Runtime -->|"Stream results and approvals"| UI["Execution tab"]
+```
+
+Next.js handles the UI and authenticated API routes. A custom Node.js server hosts Socket.IO for project updates and active canvas nodes. Server-Sent Events carry responses and approval requests for a single run.
+
+MongoDB stores projects, authentication data, execution history, and document passages. Pinecone stores document vectors generated with Cohere. The local project workspace holds Builder chat logs, plans, and files.
+
+## Getting started
+
+Use Node.js 24 or later. Configure Google OAuth, MongoDB, and the services needed for your workflows using the [setup guide](docs/SETUP.md).
 
 ```sh
 npm ci
 cp .env.example .env.local
 ```
 
-Fill in `.env.local`, then run `npm run dev` and open [localhost:3000](http://localhost:3000).
+Fill in `.env.local`, then start the custom server.
 
-## System architecture
-
-The saved `AgentTree` connects workflow generation, visual editing, and execution. Conexus stores it with the project in MongoDB.
-
-```mermaid
-flowchart LR
-    subgraph Client["Browser"]
-        UI["Next.js workspace<br/>Builder · React Flow editor · Execution"]
-    end
-
-    subgraph Server["Custom Node.js server"]
-        API["Next.js API routes<br/>Better Auth session and project ownership checks"]
-        Builder["LangGraph builder<br/>Memory agent → workflow builder"]
-        Save["AgentTree validation and persistence"]
-        Run["LangChain execution<br/>Root agent delegates to child agents"]
-        Approval["Google write approval<br/>Pending decisions held in memory"]
-        Retrieval["Document indexing and retrieval"]
-        Realtime["Socket.IO project events"]
-    end
-
-    subgraph Storage["Data stores"]
-        Mongo[("MongoDB<br/>Projects, execution history,<br/>auth data and document passages")]
-        Disk[("Project workspace<br/>Builder chat logs, plans and files")]
-        Pinecone[("Pinecone<br/>Document chunk vectors")]
-    end
-
-    subgraph Providers["External services"]
-        Models["Fireworks / Cerebras"]
-        Google["Google OAuth · Gmail · Calendar · Sheets"]
-        Search["Exa web search"]
-        Cohere["Cohere embeddings"]
-    end
-
-    UI -->|"Prompts, edits, uploads and approval decisions"| API
-    API -->|"SSE through build and run requests"| UI
-    Realtime -->|"Canvas updates and active nodes"| UI
-    API <-->|"Sign-in and consent"| Google
-    API -->|"Build request"| Builder
-    API -->|"Save canvas edits"| Save
-    Builder -->|"Validate generated workflow"| Save
-    Save -->|"Save AgentTree"| Mongo
-    Builder <-->|"Read and write project files"| Disk
-    Builder -.->|"Plan and workflow updates"| Realtime
-    API -->|"Execute saved workflow"| Run
-    Run <-->|"Read AgentTree and save run history"| Mongo
-    Run -.->|"Agent and tool activity"| Realtime
-    Builder --> Models
-    Run --> Models
-    Run -->|"Read sheet rows"| Google
-    Run -->|"Request write approval"| Approval
-    API -->|"Resolve approval"| Approval
-    Run -->|"Writes after approval"| Google
-    Run --> Search
-    API -->|"Read uploaded images"| Models
-    API -->|"Index PDFs and image descriptions"| Retrieval
-    Builder -->|"Search project memory"| Retrieval
-    Run -->|"Search via configured tools"| Retrieval
-    Retrieval --> Cohere
-    Retrieval <--> Pinecone
-    Retrieval <--> Mongo
+```sh
+npm run dev
 ```
 
-Google write tools ask for approval through the active SSE stream. The browser submits the decision through a separate API request. Approved writes proceed through the original tool call.
+Open [http://localhost:3000](http://localhost:3000), sign in, and create a project.
 
-### Code map
+## Repository structure
 
-| Area | Location |
+| Path | Responsibility |
 | --- | --- |
-| Builder routing and workflow generation | [src/agent/graph.ts](src/agent/graph.ts) |
-| Shared workflow schema | [src/lib/agentTree/schema.ts](src/lib/agentTree/schema.ts) |
-| Visual editor and canvas-to-tree conversion | [src/components/canvas](src/components/canvas) and [src/lib/agentTree/treeFromCanvas.ts](src/lib/agentTree/treeFromCanvas.ts) |
-| Saved workflow execution and delegation | [src/agent/executeTree.ts](src/agent/executeTree.ts) |
-| Custom Next.js server and Socket.IO | [server.mts](server.mts) |
+| [`src/app/`](src/app) | Pages and API routes |
+| [`src/agent/`](src/agent) | Builder routing, agent execution, delegation, and tools |
+| [`src/lib/agentTree/`](src/lib/agentTree) | Workflow schema and conversion from canvas nodes and edges |
+| [`src/components/canvas/`](src/components/canvas) | Workflow visualization and editing |
+| [`src/lib/rag/`](src/lib/rag) | Document indexing and retrieval |
+| [`skills/`](skills) | Prompt instructions loaded by the Builder at runtime |
+| [`server.mts`](server.mts) | Next.js startup and Socket.IO |
 
-## Deploy
+## Validation
 
-Use a host that can run a long-lived Node.js process and forward WebSocket connections. Install with `npm ci`, build with `npm run build`, and start with `npm start`. Start from the repository root so the builder can load its prompt files from `skills/`.
+```sh
+npm run lint
+npx tsc --noEmit
+```
 
-Start with one instance. Pending approvals and Socket.IO rooms are held in memory. Mount persistent writable storage at `workspace/`, which holds builder chat logs and project files. MongoDB stores projects and execution history.
+Use the [manual test plan](docs/TEST_PLAN.md) to verify OAuth, execution, document attachments, and Google write approvals.
 
-Set `BETTER_AUTH_URL` to your public HTTPS origin and register its Google OAuth callback. See the [setup guide](docs/SETUP.md) and [manual smoke tests](docs/TEST_PLAN.md).
+## Deployment
+
+Run Conexus on a host that supports a long-running Node.js process, streaming HTTP responses, and WebSockets.
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Start from the repository root, include `skills/`, and mount writable persistent storage at `workspace/`. Start with one server instance because pending approvals and Socket.IO rooms are kept in process memory. Set `BETTER_AUTH_URL` to the public HTTPS origin and register the corresponding Google OAuth callback. See the [setup guide](docs/SETUP.md) for the required environment variables and deployment checks.
