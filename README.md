@@ -2,6 +2,10 @@
 
 Conexus is a web application for designing and running multi-agent workflows. Describe a workflow in plain language or assemble it in the visual editor, then save it and run it with new inputs.
 
+## Why Conexus?
+
+The name comes from the Latin *cōnexus*, meaning “connection” or “joining together.” It reflects how Conexus orchestrates a workflow: a root agent can delegate to specialist agents, each with its own instructions and tools, and use their results to answer one request.
+
 ## Features
 
 - **Workflow Builder** generates a structured, validated workflow from a conversation.
