@@ -75,7 +75,7 @@
   <path d="M663 560L746 560" class="link"/>
   <text x="690" y="547" class="edge">HTTPS</text>
   <text x="770" y="520" class="copy" font-weight="700">Fireworks and Cerebras</text>
-  <text x="770" y="543" class="copy">Chat models and image analysis</text>
+  <text x="770" y="543" class="copy">Chat models and vision</text>
   <text x="770" y="584" class="copy" font-weight="700">Google Workspace and Exa</text>
   <text x="770" y="607" class="copy">Google tools and web search</text>
   <text x="770" y="648" class="copy" font-weight="700">Cohere</text>
