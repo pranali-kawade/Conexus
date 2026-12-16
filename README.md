@@ -14,11 +14,13 @@ Conexus is a web application for designing and running multi-agent workflows. De
 
 The saved `AgentTree` defines each agent's instructions, model, tools, and child agents. It is the shared format used by the Builder, Visual Editor, and execution runtime.
 
-![Conexus architecture showing the Builder, Visual Editor, saved AgentTree, and execution runtime](docs/architecture.svg)
+![Technical architecture of Conexus showing the client and server, build and save paths, execution, retrieval, and real-time updates](docs/architecture.svg)
 
 Next.js handles the UI and authenticated API routes. A custom Node.js server hosts Socket.IO for project updates and active canvas nodes. Server-Sent Events carry responses and approval requests for a single run.
 
-MongoDB stores projects, authentication data, execution history, and document passages. Pinecone stores document vectors generated with Cohere. The local project workspace holds Builder chat logs, plans, and files.
+- **Build and save.** The LangGraph builder writes and validates an `AgentTree` before saving it. Manual canvas edits use the same schema and persist through the project tree route.
+- **Execute.** LangChain runs the saved root agent and exposes child agents as delegation tools. Google writes pause for a decision submitted through `POST /api/agents/approve`. MongoDB stores execution history.
+- **Retrieve.** Cohere embeds small document chunks for Pinecone. MongoDB retains larger passages. Project memory and PDF tools combine vector matches with keyword search.
 
 ## Getting started
 

@@ -1,50 +1,113 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 445" role="img" aria-labelledby="title description">
-  <title id="title">Conexus system architecture</title>
-  <desc id="description">The Workflow Builder generates an AgentTree and the Visual Editor reads and saves it in MongoDB. Execution loads the saved tree and delegates tasks to agents that use models and tools. Run results and approval requests stream to the browser.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 840" role="img" aria-labelledby="title description">
+  <title id="title">Conexus technical architecture</title>
+  <desc id="description">The Next.js workspace calls authenticated APIs hosted by a custom Node.js server. The diagram traces builder requests, canvas persistence, saved workflow execution, and attachment indexing. It distinguishes SSE, Socket.IO, MongoDB, the project filesystem, and Pinecone.</desc>
   <defs>
-    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
-      <circle cx="4" cy="4" r="1" fill="#dadfd7"/>
-    </pattern>
-    <marker id="arrow" orient="auto-start-reverse" markerWidth="10" markerHeight="10" refX="8" refY="5">
-      <path d="M1 1 8 5 1 9" fill="none" stroke="#33434a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-    </marker>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1" fill="#e0e6df"/></pattern>
+    <marker id="arrow" orient="auto" markerWidth="9" markerHeight="9" refX="7" refY="4.5"><path d="M1 1 7 4.5 1 8" fill="none" stroke="#43575d" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></marker>
   </defs>
-  <rect width="920" height="445" rx="20" fill="#fcfcf7"/>
-  <rect width="920" height="445" rx="20" fill="url(#dots)"/>
-  <g stroke="#33434a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M46 58Q39 59 40 69L42 133Q43 143 54 143L262 141Q273 141 273 130L274 70Q272 57 261 57Z" fill="#def2eb"/>
-    <path d="M46 302Q40 302 40 314L42 375Q43 387 54 386L262 385Q273 385 273 374L274 315Q272 301 261 301Z" fill="#e2eafa"/>
-    <path d="M362 171Q353 173 354 185L355 254Q356 267 368 266L549 264Q561 264 561 252L562 184Q561 171 549 170Z" fill="#ffedba"/>
-    <path d="M656 171Q648 172 648 184L649 254Q650 267 662 266L864 264Q876 263 876 251L878 184Q876 170 863 170Z" fill="#fce6da"/>
-    <path d="M657 342Q648 343 648 354L649 407Q649 418 661 418L863 417Q876 416 876 404L877 355Q876 341 865 341Z" fill="#eee6fa"/>
-  </g>
-  <g fill="none" stroke="#33434a" stroke-width="1.65" opacity=".32" stroke-linecap="round">
-    <path d="M49 54Q151 57 260 53M45 146Q159 146 261 145M48 298 261 297M48 390 262 388M362 167 548 166M364 270 551 268M659 167 865 166M660 270 861 268M655 337 862 338M658 422 864 421"/>
-  </g>
-  <g fill="none" stroke="#33434a" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow)">
-    <path d="M279 104C323 105 310 186 347 189"/>
-    <path d="M279 341C322 339 310 244 347 245" marker-start="url(#arrow)"/>
-    <path d="M568 218Q603 222 641 218"/>
-    <path d="M760 273Q757 299 762 334"/>
-  </g>
-  <g fill="#18282d" text-anchor="middle" font-family="Segoe Print, Comic Sans MS, system-ui, sans-serif">
-    <g font-size="21" font-weight="700">
-      <text x="156" y="94">Workflow Builder</text>
-      <text x="156" y="339">Visual Editor</text>
-      <text x="458" y="210">Saved AgentTree</text>
-      <text x="763" y="210">Execution</text>
-      <text x="763" y="374">Models and tools</text>
-    </g>
-    <g font-size="15" fill="#46565c">
-      <text x="156" y="120">LangGraph</text>
-      <text x="156" y="365">React Flow</text>
-      <text x="458" y="238">MongoDB</text>
-      <text x="763" y="238">LangChain agents</text>
-      <text x="763" y="397">Project retrieval and integrations</text>
-      <text x="339" y="91">Generate</text>
-      <text x="340" y="354">Load and save</text>
-      <text x="605" y="200">Load</text>
-      <text x="824" y="308">Delegate</text>
-    </g>
+  <rect width="1080" height="840" rx="19" fill="#fbfcf8"/>
+  <rect width="1080" height="840" rx="19" fill="url(#dots)"/>
+  <g font-family="system-ui, sans-serif" fill="#172e34">
+
+    <text x="23" y="36" font-size="25" font-weight="720" fill="#172e34">Conexus system architecture</text>
+    <path d="M33 56 Q22 55 23 67 L24 121 Q23 131 34 130 L1047 129 Q1058 130 1057 119 L1056 66 Q1057 55 1046 56 Z" fill="#eaf4ee" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 53 Q540 56 1044 53 M35 133 L1045 132" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="82" font-size="17" font-weight="700" fill="#172e34">Browser workspace · Next.js and React Flow</text>
+    <text x="36" y="106" font-size="15" font-weight="400" fill="#344e54">Builder chat, visual editor, and execution chat</text>
+    <path d="M540 134 Q542 145 540 156" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M33 162 Q22 161 23 173 L24 234 Q23 244 34 243 L1047 242 Q1058 243 1057 232 L1056 172 Q1057 161 1046 162 Z" fill="#e8eff7" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 159 Q540 162 1044 159 M35 246 L1045 245" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="188" font-size="17" font-weight="700" fill="#172e34">Custom Node.js server · Next.js routes and Socket.IO</text>
+    <text x="36" y="212" font-size="15" font-weight="400" fill="#344e54">Better Auth verifies Google sessions. Project queries are scoped to the signed-in user.</text>
+    <path d="M144 247 Q146 258 144 270" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M408 247 Q410 258 408 270" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M672 247 Q674 258 672 270" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M936 247 Q938 258 936 270" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <text x="24" y="286" font-size="20" font-weight="700" fill="#172e34">Build</text>
+    <path d="M33 300 Q22 299 23 311 L24 396 Q23 406 34 405 L255 404 Q266 405 265 394 L264 310 Q265 299 254 300 Z" fill="#e8f5ee" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 297 Q144 300 252 297 M35 408 L253 407" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="326" font-size="13" font-weight="700" fill="#172e34">POST /api/agents/stream</text>
+    <text x="36" y="350" font-size="15" font-weight="400" fill="#344e54">LangGraph memory agent</text>
+    <text x="36" y="372" font-size="15" font-weight="400" fill="#344e54">Routes build requests to the</text>
+    <text x="36" y="394" font-size="15" font-weight="400" fill="#344e54">workflow builder</text>
+    <path d="M144 409 Q146 419 144 430" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M33 436 Q22 435 23 447 L24 532 Q23 542 34 541 L255 540 Q266 541 265 530 L264 446 Q265 435 254 436 Z" fill="#e8f5ee" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 433 Q144 436 252 433 M35 544 L253 543" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="462" font-size="17" font-weight="700" fill="#172e34">Validate and save</text>
+    <text x="36" y="486" font-size="15" font-weight="400" fill="#344e54">Builder writes AgentTree JSON</text>
+    <text x="36" y="508" font-size="15" font-weight="400" fill="#344e54">Zod validates before saving</text>
+    <path d="M144 545 Q146 555 144 566" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M33 572 Q22 571 23 583 L24 649 Q23 659 34 658 L255 657 Q266 658 265 647 L264 582 Q265 571 254 572 Z" fill="#e8f5ee" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 569 Q144 572 252 569 M35 661 L253 660" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="598" font-size="17" font-weight="700" fill="#172e34">Project filesystem</text>
+    <text x="36" y="622" font-size="15" font-weight="400" fill="#344e54">Builder chat, plans and files</text>
+    <text x="288" y="286" font-size="20" font-weight="700" fill="#172e34">Edit and save</text>
+    <path d="M297 300 Q286 299 287 311 L288 396 Q287 406 298 405 L519 404 Q530 405 529 394 L528 310 Q529 299 518 300 Z" fill="#fef3d4" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M299 297 Q408 300 516 297 M299 408 L517 407" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="300" y="326" font-size="13" font-weight="700" fill="#172e34">PUT /api/projects/[id]/tree</text>
+    <text x="300" y="350" font-size="15" font-weight="400" fill="#344e54">React Flow nodes and edges</text>
+    <text x="300" y="372" font-size="15" font-weight="400" fill="#344e54">become an AgentTree</text>
+    <text x="300" y="394" font-size="15" font-weight="400" fill="#344e54">when the user saves</text>
+    <path d="M408 409 Q410 419 408 430" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M297 436 Q286 435 287 447 L288 532 Q287 542 298 541 L519 540 Q530 541 529 530 L528 446 Q529 435 518 436 Z" fill="#fef3d4" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M299 433 Q408 436 516 433 M299 544 L517 543" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="300" y="462" font-size="17" font-weight="700" fill="#172e34">Shared workflow schema</text>
+    <text x="300" y="486" font-size="15" font-weight="400" fill="#344e54">Zod validates the canvas save</text>
+    <text x="300" y="508" font-size="15" font-weight="400" fill="#344e54">MongoDB stores the AgentTree</text>
+    <path d="M408 545 Q410 555 408 566" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M297 572 Q286 571 287 583 L288 649 Q287 659 298 658 L519 657 Q530 658 529 647 L528 582 Q529 571 518 572 Z" fill="#fef3d4" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M299 569 Q408 572 516 569 M299 661 L517 660" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="300" y="598" font-size="17" font-weight="700" fill="#172e34">Read the saved project</text>
+    <text x="300" y="622" font-size="15" font-weight="400" fill="#344e54">Canvas renders tree as nodes</text>
+    <text x="552" y="286" font-size="20" font-weight="700" fill="#172e34">Execute</text>
+    <path d="M561 300 Q550 299 551 311 L552 396 Q551 406 562 405 L783 404 Q794 405 793 394 L792 310 Q793 299 782 300 Z" fill="#fbece3" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M563 297 Q672 300 780 297 M563 408 L781 407" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="564" y="326" font-size="13" font-weight="700" fill="#172e34">POST /api/agents/execute</text>
+    <text x="564" y="350" font-size="15" font-weight="400" fill="#344e54">Load the saved AgentTree and</text>
+    <text x="564" y="372" font-size="15" font-weight="400" fill="#344e54">recent history from MongoDB</text>
+    <text x="564" y="394" font-size="15" font-weight="400" fill="#344e54">then start the root agent</text>
+    <path d="M672 409 Q674 419 672 430" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M561 436 Q550 435 551 447 L552 532 Q551 542 562 541 L783 540 Q794 541 793 530 L792 446 Q793 435 782 436 Z" fill="#fbece3" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M563 433 Q672 436 780 433 M563 544 L781 543" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="564" y="462" font-size="17" font-weight="700" fill="#172e34">LangChain runtime</text>
+    <text x="564" y="486" font-size="15" font-weight="400" fill="#344e54">Parent delegates to child agents</text>
+    <text x="564" y="508" font-size="15" font-weight="400" fill="#344e54">Agents use configured models</text>
+    <text x="564" y="530" font-size="15" font-weight="400" fill="#344e54">and tools</text>
+    <path d="M672 545 Q674 555 672 566" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M561 572 Q550 571 551 583 L552 649 Q551 659 562 658 L783 657 Q794 658 793 647 L792 582 Q793 571 782 572 Z" fill="#fbece3" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M563 569 Q672 572 780 569 M563 661 L781 660" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="564" y="598" font-size="17" font-weight="700" fill="#172e34">Google write approval</text>
+    <text x="564" y="622" font-size="15" font-weight="400" fill="#344e54">SSE request → approval route</text>
+    <text x="564" y="644" font-size="15" font-weight="400" fill="#344e54">Decision held in server memory</text>
+    <text x="816" y="286" font-size="20" font-weight="700" fill="#172e34">Index and retrieve</text>
+    <path d="M825 300 Q814 299 815 311 L816 396 Q815 406 826 405 L1047 404 Q1058 405 1057 394 L1056 310 Q1057 299 1046 300 Z" fill="#eeedf8" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M827 297 Q936 300 1044 297 M827 408 L1045 407" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="828" y="326" font-size="13" font-weight="700" fill="#172e34">POST /api/rag/upload</text>
+    <text x="828" y="350" font-size="15" font-weight="400" fill="#344e54">Extract PDF text or describe</text>
+    <text x="828" y="372" font-size="15" font-weight="400" fill="#344e54">an uploaded image with a</text>
+    <text x="828" y="394" font-size="15" font-weight="400" fill="#344e54">Fireworks vision model</text>
+    <path d="M936 409 Q938 419 936 430" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M825 436 Q814 435 815 447 L816 532 Q815 542 826 541 L1047 540 Q1058 541 1057 530 L1056 446 Q1057 435 1046 436 Z" fill="#eeedf8" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M827 433 Q936 436 1044 433 M827 544 L1045 543" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="828" y="462" font-size="17" font-weight="700" fill="#172e34">Document indexing</text>
+    <text x="828" y="486" font-size="15" font-weight="400" fill="#344e54">Cohere embeds small chunks</text>
+    <text x="828" y="508" font-size="15" font-weight="400" fill="#344e54">Pinecone stores chunk vectors</text>
+    <text x="828" y="530" font-size="15" font-weight="400" fill="#344e54">MongoDB stores larger passages</text>
+    <path d="M936 545 Q938 555 936 566" fill="none" stroke="#43575d" stroke-width="1.55" marker-end="url(#arrow)"/>
+    <path d="M825 572 Q814 571 815 583 L816 649 Q815 659 826 658 L1047 657 Q1058 658 1057 647 L1056 582 Q1057 571 1046 572 Z" fill="#eeedf8" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M827 569 Q936 572 1044 569 M827 661 L1045 660" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="828" y="598" font-size="17" font-weight="700" fill="#172e34">Retrieval tools</text>
+    <text x="828" y="622" font-size="15" font-weight="400" fill="#344e54">Vector and keyword search</text>
+    <text x="828" y="644" font-size="15" font-weight="400" fill="#344e54">return passages to agents</text>
+    <path d="M33 685 Q22 684 23 696 L24 746 Q23 756 34 755 L519 754 Q530 755 529 744 L528 695 Q529 684 518 685 Z" fill="#eaf4ee" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M35 682 Q276 685 516 682 M35 758 L517 757" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="36" y="711" font-size="17" font-weight="700" fill="#172e34">Server-Sent Events · per request</text>
+    <text x="36" y="735" font-size="15" font-weight="400" fill="#344e54">Streams build and run responses, errors, and run approvals.</text>
+    <path d="M561 685 Q550 684 551 696 L552 746 Q551 756 562 755 L1047 754 Q1058 755 1057 744 L1056 695 Q1057 684 1046 685 Z" fill="#e8eff7" stroke="#43575d" stroke-width="1.55" stroke-linejoin="round"/>
+    <path d="M563 682 Q804 685 1044 682 M563 758 L1045 757" fill="none" stroke="#43575d" stroke-width=".75" opacity=".38" stroke-linecap="round"/>
+    <text x="564" y="711" font-size="17" font-weight="700" fill="#172e34">Socket.IO · per project</text>
+    <text x="564" y="735" font-size="15" font-weight="400" fill="#344e54">Delivers builder plans, tree updates, and agent or tool activity.</text>
+    <text x="23" y="787" font-size="16" font-weight="700" fill="#172e34">Runtime integrations</text>
+    <text x="23" y="813" font-size="15" font-weight="400" fill="#344e54">Fireworks or Cerebras for agent models · Exa for web search · Google APIs for Gmail, Calendar, and Sheets</text>
   </g>
 </svg>
