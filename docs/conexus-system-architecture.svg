@@ -22,7 +22,7 @@
 
   <!-- Application boundary -->
   <path d="M48 286Q38 286 39 297L40 725Q41 736 53 735L675 734Q688 735 687 722L686 297Q687 286 674 287Z"
-        fill="#f1f5ec" stroke="#72867a" stroke-width="1.5" stroke-dasharray="7 5"/>
+        fill="none" stroke="#72867a" stroke-width="1.5" stroke-dasharray="7 5"/>
   <text x="363" text-anchor="middle" y="318" class="name">Conexus server</text>
   <text x="363" text-anchor="middle" y="342" class="copy">One Node.js process · Next.js API and Socket.IO</text>
 
@@ -44,14 +44,14 @@
   <text x="491" y="236" class="edge">Plan changes, canvas refresh,</text>
   <text x="491" y="255" class="edge">and active nodes</text>
 
-  <path d="M64 363Q356 365 661 362L659 426Q356 424 65 426Z" fill="#ffffff" stroke="#60766a" stroke-width="1.25"/>
+  <path d="M64 363Q356 365 661 362L659 426Q356 424 65 426Z" fill="#edf4eb" stroke="#60766a" stroke-width="1.25"/>
   <text x="363" text-anchor="middle" y="389" class="name">Request and access checks</text>
   <text x="363" text-anchor="middle" y="412" class="copy">Check the Better Auth session and confirm that the user owns the project.</text>
   <path d="M126 427L125 478" class="link"/>
   <text x="141" y="457" class="edge">Call workflow code in the same process</text>
 
   <!-- Runtime responsibilities -->
-  <path d="M65 481Q362 483 661 480L659 721Q359 719 65 721Z" fill="#ffffff" stroke="#60766a" stroke-width="1.25"/>
+  <path d="M65 481Q362 483 661 480L659 721Q359 719 65 721Z" fill="#edf4eb" stroke="#60766a" stroke-width="1.25"/>
   <text x="363" text-anchor="middle" y="511" class="name">Build and save</text>
   <text x="363" text-anchor="middle" y="536" class="copy">LangGraph builds workflows. Zod checks generated trees and canvas edits.</text>
   <path d="M81 554Q366 556 641 553" class="rule" opacity=".26"/>
@@ -64,7 +64,7 @@
 
   <!-- External trust boundary -->
   <path d="M760 287Q748 287 749 301L750 706Q750 719 762 718L972 717Q984 718 983 705L982 300Q983 287 970 288Z"
-        fill="#faf1e6" stroke="#9c816b" stroke-width="1.5" stroke-dasharray="7 5"/>
+        fill="none" stroke="#9c816b" stroke-width="1.5" stroke-dasharray="7 5"/>
   <text x="866" text-anchor="middle" y="318" class="name">External services</text>
   <path d="M678 135H908Q924 135 924 150V282" class="link"/>
   <text x="744" y="122" class="edge">Google sign-in · HTTPS</text>

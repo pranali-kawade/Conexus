@@ -1,6 +1,6 @@
 # Conexus architecture
 
-The [README diagram](../README.md#system-architecture) shows the runtime and storage boundaries. The editable SVG source is [architecture.svg](architecture.svg). The sequences below show how those components work together.
+The [README diagram](../README.md#system-architecture) shows the runtime and storage boundaries. The editable SVG source is [conexus-system-architecture.svg](conexus-system-architecture.svg). The sequences below show how those components work together.
 
 ## Build, edit, and save
 
