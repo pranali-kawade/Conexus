@@ -12,15 +12,13 @@ Conexus is a web application for designing and running multi-agent workflows. De
 
 ## System architecture
 
-The saved `AgentTree` defines each agent's instructions, model, tools, and child agents. It is the shared format used by the Builder, Visual Editor, and execution runtime.
+![Conexus container and data-flow diagram showing the browser, custom Node.js server, external providers, and state stores](docs/architecture.svg)
 
-![Technical architecture of Conexus showing the client and server, build and save paths, execution, retrieval, and real-time updates](docs/architecture.svg)
+The browser connects to a custom Node.js server. Authenticated Next.js routes handle project requests. SSE carries build and run responses, while Socket.IO delivers project events such as canvas updates and active nodes.
 
-Next.js handles the UI and authenticated API routes. A custom Node.js server hosts Socket.IO for project updates and active canvas nodes. Server-Sent Events carry responses and approval requests for a single run.
+MongoDB stores the saved `AgentTree`, execution history, authentication data, and document passages. The server filesystem holds Builder chat and project files, and Pinecone stores document vectors.
 
-- **Build and save.** The LangGraph builder writes and validates an `AgentTree` before saving it. Manual canvas edits use the same schema and persist through the project tree route.
-- **Execute.** LangChain runs the saved root agent and exposes child agents as delegation tools. Google writes pause for a decision submitted through `POST /api/agents/approve`. MongoDB stores execution history.
-- **Retrieve.** Cohere embeds small document chunks for Pinecone. MongoDB retains larger passages. Project memory and PDF tools combine vector matches with keyword search.
+See [Architecture and request flows](docs/ARCHITECTURE.md) for the build and save sequence, execution and approval flow, and failure behavior. The [editable diagram source](docs/architecture.svg) is versioned with the application.
 
 ## Getting started
 
