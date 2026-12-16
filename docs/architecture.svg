@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 445" role="img" aria-labelledby="title description">
+  <title id="title">Conexus system architecture</title>
+  <desc id="description">The Workflow Builder generates an AgentTree and the Visual Editor reads and saves it in MongoDB. Execution loads the saved tree and delegates tasks to agents that use models and tools. Run results and approval requests stream to the browser.</desc>
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1" fill="#dadfd7"/>
+    </pattern>
+    <marker id="arrow" orient="auto-start-reverse" markerWidth="10" markerHeight="10" refX="8" refY="5">
+      <path d="M1 1 8 5 1 9" fill="none" stroke="#33434a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="920" height="445" rx="20" fill="#fcfcf7"/>
+  <rect width="920" height="445" rx="20" fill="url(#dots)"/>
+  <g stroke="#33434a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M46 58Q39 59 40 69L42 133Q43 143 54 143L262 141Q273 141 273 130L274 70Q272 57 261 57Z" fill="#def2eb"/>
+    <path d="M46 302Q40 302 40 314L42 375Q43 387 54 386L262 385Q273 385 273 374L274 315Q272 301 261 301Z" fill="#e2eafa"/>
+    <path d="M362 171Q353 173 354 185L355 254Q356 267 368 266L549 264Q561 264 561 252L562 184Q561 171 549 170Z" fill="#ffedba"/>
+    <path d="M656 171Q648 172 648 184L649 254Q650 267 662 266L864 264Q876 263 876 251L878 184Q876 170 863 170Z" fill="#fce6da"/>
+    <path d="M657 342Q648 343 648 354L649 407Q649 418 661 418L863 417Q876 416 876 404L877 355Q876 341 865 341Z" fill="#eee6fa"/>
+  </g>
+  <g fill="none" stroke="#33434a" stroke-width="1.65" opacity=".32" stroke-linecap="round">
+    <path d="M49 54Q151 57 260 53M45 146Q159 146 261 145M48 298 261 297M48 390 262 388M362 167 548 166M364 270 551 268M659 167 865 166M660 270 861 268M655 337 862 338M658 422 864 421"/>
+  </g>
+  <g fill="none" stroke="#33434a" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow)">
+    <path d="M279 104C323 105 310 186 347 189"/>
+    <path d="M279 341C322 339 310 244 347 245" marker-start="url(#arrow)"/>
+    <path d="M568 218Q603 222 641 218"/>
+    <path d="M760 273Q757 299 762 334"/>
+  </g>
+  <g fill="#18282d" text-anchor="middle" font-family="Segoe Print, Comic Sans MS, system-ui, sans-serif">
+    <g font-size="21" font-weight="700">
+      <text x="156" y="94">Workflow Builder</text>
+      <text x="156" y="339">Visual Editor</text>
+      <text x="458" y="210">Saved AgentTree</text>
+      <text x="763" y="210">Execution</text>
+      <text x="763" y="374">Models and tools</text>
+    </g>
+    <g font-size="15" fill="#46565c">
+      <text x="156" y="120">LangGraph</text>
+      <text x="156" y="365">React Flow</text>
+      <text x="458" y="238">MongoDB</text>
+      <text x="763" y="238">LangChain agents</text>
+      <text x="763" y="397">Project retrieval and integrations</text>
+      <text x="339" y="91">Generate</text>
+      <text x="340" y="354">Load and save</text>
+      <text x="605" y="200">Load</text>
+      <text x="824" y="308">Delegate</text>
+    </g>
+  </g>
+</svg>

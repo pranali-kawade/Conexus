@@ -14,14 +14,7 @@ Conexus is a web application for designing and running multi-agent workflows. De
 
 The saved `AgentTree` defines each agent's instructions, model, tools, and child agents. It is the shared format used by the Builder, Visual Editor, and execution runtime.
 
-```mermaid
-flowchart TD
-    Builder["Workflow Builder · LangGraph"] -->|"Generate and validate"| Tree[("Saved AgentTree · MongoDB")]
-    Editor["Visual Editor · React Flow"] <-->|"Load and save edits"| Tree
-    Tree -->|"Load on Run"| Runtime["Execution · LangChain"]
-    Runtime -->|"Delegate tasks and invoke tools"| Services["Models, document retrieval, and integrations"]
-    Runtime -->|"Stream results and approvals"| UI["Execution tab"]
-```
+![Conexus architecture showing the Builder, Visual Editor, saved AgentTree, and execution runtime](docs/architecture.svg)
 
 Next.js handles the UI and authenticated API routes. A custom Node.js server hosts Socket.IO for project updates and active canvas nodes. Server-Sent Events carry responses and approval requests for a single run.
 
